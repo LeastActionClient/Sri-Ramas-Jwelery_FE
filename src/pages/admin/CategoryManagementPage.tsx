@@ -541,9 +541,9 @@ export const CategoryManagementPage: React.FC = () => {
       )}
 
       {/* View Mode & Metal Filter Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-stone-200 pb-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-stone-200 pb-3">
         {/* View Mode Switcher: Categories vs Subcategories vs Split View */}
-        <div className="flex items-center gap-1.5 p-1 bg-stone-100 rounded-xl border border-stone-200 overflow-x-auto no-scrollbar scroll-smooth shrink-0">
+        <div className="flex items-center gap-1.5 p-1 bg-stone-100 rounded-xl border border-stone-200 overflow-x-auto no-scrollbar scroll-smooth max-w-full">
           <button
             type="button"
             onClick={() => setViewMode('split')}

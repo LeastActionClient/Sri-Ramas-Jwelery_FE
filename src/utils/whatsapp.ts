@@ -52,7 +52,7 @@ export function getAdminCustomerWhatsAppUrl(params: {
   const targetNumber = normalizeCustomerWhatsAppNumber(params.customerPhone);
   if (!targetNumber) return null;
 
-  const greeting = params.customerName?.trim() ? `Namaste ${params.customerName.trim()}` : 'Namaste';
+  const greeting = params.customerName?.trim() ? `Vanakkam ${params.customerName.trim()}` : 'Vanakkam';
   const typeText = params.enquiryType ? ` regarding your ${params.enquiryType.replace(/_/g, ' ')} enquiry` : '';
   const refText = params.enquiryNumber ? ` (Ref: ${params.enquiryNumber})` : '';
 
@@ -87,12 +87,14 @@ export function getWhatsAppEnquiryUrl(params: WhatsAppEnquiryParams = {}): strin
 
   let message = '';
   if (params.customMessage && params.customMessage.trim()) {
-    message = params.customMessage.trim();
+    message = params.customMessage
+      .trim()
+      .replace(/^(Namaste|Hello)(?=\b|[!,.\s])/i, 'Vanakkam');
   } else {
-    message = `Namaste Sri Ramas Jewellery,\n\n`;
+    message = `Vanakkam Sri Ramas Jewellery,\n\n`;
 
     if (params.type === 'PRODUCT' && params.productTitle) {
-      message = `Hello Sri Ramas Jewellery, I would like to enquire about ${params.productTitle}${
+      message = `Vanakkam Sri Ramas Jewellery, I would like to enquire about ${params.productTitle}${
         params.productSku ? `, Product Code: ${params.productSku}` : ''
       }. Please share further details.`;
     } else if (params.type === 'SCHEME' && params.schemeName) {
@@ -100,9 +102,9 @@ export function getWhatsAppEnquiryUrl(params: WhatsAppEnquiryParams = {}): strin
     } else if (params.type === 'SCHEME') {
       message += `I would like to enquire about Sri Ramas Jewellery Savings Schemes and enrollment options.`;
     } else if (params.type === 'DIGIGOLD') {
-      message += `I am interested in learning about *DigiGold* guidance, live 24K rates, and physical gold jewellery redemption at Sri Ramas Jewellery.`;
+      message += `I am interested in learning about *DigiGold* guidance, live 22K gold rates, and physical gold jewellery redemption at Sri Ramas Jewellery.`;
     } else if (params.type === 'DIGISILVER') {
-      message += `I am interested in learning about *DigiSilver* guidance, live 999 silver rates, and silver article/jewellery redemption at Sri Ramas Jewellery.`;
+      message += `I am interested in learning about *DigiSilver* guidance, live Silver rates, and silver article/jewellery redemption at Sri Ramas Jewellery.`;
     } else if (params.type === 'RATES') {
       message += `I would like to confirm today's showroom bullion rates and book a showroom consultation.`;
     } else if (params.type === 'SHOWROOM') {

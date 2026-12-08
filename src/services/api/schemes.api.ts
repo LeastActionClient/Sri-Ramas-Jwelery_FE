@@ -59,10 +59,18 @@ export function adaptScheme(raw: any): SchemePlan {
     mobileBannerImagePublicId: raw.mobileBannerImagePublicId || '',
     logoImageUrl: raw.logoImageUrl || '',
     textAlignment: raw.textAlignment === 'right' ? 'right' : 'left',
-    ctaText: raw.ctaText || 'Enquire Now',
-    buttonName: raw.buttonName || raw.ctaText || 'Enquire Now',
-    navigationDestination: raw.navigationDestination || (raw.slug ? `/schemes/${raw.slug}` : '/contact'),
-    whatsappMessage: raw.whatsappMessage || '',
+    ctaText: raw.ctaText !== undefined ? raw.ctaText : 'Enquire Now',
+    buttonName:
+      raw.buttonName !== undefined
+        ? raw.buttonName
+        : (raw.ctaText !== undefined ? raw.ctaText : 'Enquire Now'),
+    navigationDestination:
+      raw.navigationDestination !== undefined
+        ? raw.navigationDestination
+        : (raw.slug ? `/schemes/${raw.slug}` : '/contact'),
+    whatsappMessage: raw.whatsappMessage
+      ? String(raw.whatsappMessage).replace(/^(Namaste|Hello)(?=\b|[!,.\s])/i, 'Vanakkam')
+      : '',
     layoutConfig: raw.layoutConfig || undefined,
     displayOrder: raw.displayOrder ?? 0,
     isActive: raw.isActive ?? true,
@@ -107,10 +115,12 @@ function serializeSchemePayload(data: Partial<SchemePlan>) {
     terms: termsArr,
     durationLabel: data.durationLabel?.trim() || undefined,
     tenureMonths:
-      typeof data.tenureMonths === 'number' && data.tenureMonths > 0
-        ? data.tenureMonths
-        : undefined,
-    minMonthlyAmountPaise: minPaise,
+      data.tenureMonths === null
+        ? null
+        : typeof data.tenureMonths === 'number' && data.tenureMonths > 0
+          ? data.tenureMonths
+          : undefined,
+    minMonthlyAmountPaise: minPaiseRaw === null ? null : minPaise,
     maxMonthlyAmountPaise:
       typeof data.maxMonthlyAmountPaise === 'number' && data.maxMonthlyAmountPaise > 0
         ? data.maxMonthlyAmountPaise
@@ -124,9 +134,16 @@ function serializeSchemePayload(data: Partial<SchemePlan>) {
     mobileBannerImagePublicId: data.mobileBannerImagePublicId?.trim() || undefined,
     logoImageUrl: data.logoImageUrl?.trim() || undefined,
     textAlignment: data.textAlignment === 'right' ? 'right' : 'left',
-    ctaText: data.buttonName?.trim() || data.ctaText?.trim() || 'Enquire Now',
-    buttonName: data.buttonName?.trim() || data.ctaText?.trim() || 'Enquire Now',
-    navigationDestination: data.navigationDestination?.trim() || undefined,
+    ctaText:
+      data.buttonName !== undefined
+        ? data.buttonName.trim()
+        : (data.ctaText !== undefined ? data.ctaText.trim() : 'Enquire Now'),
+    buttonName:
+      data.buttonName !== undefined
+        ? data.buttonName.trim()
+        : (data.ctaText !== undefined ? data.ctaText.trim() : 'Enquire Now'),
+    navigationDestination:
+      data.navigationDestination !== undefined ? data.navigationDestination.trim() : undefined,
     whatsappMessage: data.whatsappMessage?.trim() || undefined,
     layoutConfig: data.layoutConfig !== undefined ? data.layoutConfig : undefined,
     isActive: data.isActive ?? true,

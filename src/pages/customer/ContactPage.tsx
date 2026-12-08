@@ -243,7 +243,7 @@ export const ContactPage: React.FC = () => {
   const instantChatUrl = useMemo(() => {
     return buildWhatsAppUrl({
       customMessage:
-        'Hello Sri Ramas Jewellery, I would like to know more about your jewellery collections and services.',
+        'Vanakkam Sri Ramas Jewellery, I would like to know more about your jewellery collections and services.',
     });
   }, [buildWhatsAppUrl]);
 

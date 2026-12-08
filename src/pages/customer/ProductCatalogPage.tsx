@@ -141,6 +141,8 @@ export const ProductCatalogPage: React.FC = () => {
   const diamondShape = (searchParams.get('diamondShape') || '').toUpperCase();
   const diamondCert = (searchParams.get('diamondCert') || '').toUpperCase();
   const caratRange = searchParams.get('caratRange') || '';
+  const urlMinWeight = searchParams.get('minWeight') || '';
+  const urlMaxWeight = searchParams.get('maxWeight') || '';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
   // Local keyword input synchronized with URL search without effect-driven state mutations
@@ -150,6 +152,23 @@ export const ProductCatalogPage: React.FC = () => {
   });
   const searchInput = searchDraftState.urlValue === urlSearch ? searchDraftState.text : urlSearch;
   const searchDebounceRef = useRef<number | null>(null);
+
+  // Local weight range inputs synchronized with URL params + validation
+  const [weightDraftState, setWeightDraftState] = useState<{
+    urlMin: string;
+    urlMax: string;
+    minText: string;
+    maxText: string;
+  }>({
+    urlMin: urlMinWeight,
+    urlMax: urlMaxWeight,
+    minText: urlMinWeight,
+    maxText: urlMaxWeight
+  });
+  const isWeightDraftSynced =
+    weightDraftState.urlMin === urlMinWeight && weightDraftState.urlMax === urlMaxWeight;
+  const minWeightInput = isWeightDraftSynced ? weightDraftState.minText : urlMinWeight;
+  const maxWeightInput = isWeightDraftSynced ? weightDraftState.maxText : urlMaxWeight;
 
   // Mobile drawer staged filter state
   const [mobileDraftSearch, setMobileDraftSearch] = useState('');
@@ -164,6 +183,8 @@ export const ProductCatalogPage: React.FC = () => {
   const [mobileDraftShape, setMobileDraftShape] = useState('');
   const [mobileDraftCert, setMobileDraftCert] = useState('');
   const [mobileDraftCarat, setMobileDraftCarat] = useState('');
+  const [mobileDraftMinWeight, setMobileDraftMinWeight] = useState('');
+  const [mobileDraftMaxWeight, setMobileDraftMaxWeight] = useState('');
 
   useEffect(() => {
     return () => {
@@ -263,6 +284,38 @@ export const ProductCatalogPage: React.FC = () => {
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.name.localeCompare(b.name));
   }, [categories, mobileDraftCategoryId]);
 
+  const validateWeightRange = (rawMin: string, rawMax: string): string | null => {
+    const trimmedMin = rawMin.trim();
+    const trimmedMax = rawMax.trim();
+    const minVal = trimmedMin === '' ? undefined : Number(trimmedMin);
+    const maxVal = trimmedMax === '' ? undefined : Number(trimmedMax);
+    if (minVal !== undefined && (!Number.isFinite(minVal) || minVal < 0)) {
+      return 'Minimum weight cannot be negative.';
+    }
+    if (maxVal !== undefined && (!Number.isFinite(maxVal) || maxVal < 0)) {
+      return 'Maximum weight cannot be negative.';
+    }
+    if (minVal !== undefined && maxVal !== undefined && minVal > maxVal) {
+      return 'Minimum weight cannot be greater than maximum weight.';
+    }
+    return null;
+  };
+
+  const desktopWeightError = validateWeightRange(minWeightInput, maxWeightInput);
+  const mobileWeightError = validateWeightRange(mobileDraftMinWeight, mobileDraftMaxWeight);
+
+  const parsedUrlMinWeight = useMemo(() => {
+    if (!urlMinWeight.trim()) return undefined;
+    const n = Number(urlMinWeight);
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  }, [urlMinWeight]);
+
+  const parsedUrlMaxWeight = useMemo(() => {
+    if (!urlMaxWeight.trim()) return undefined;
+    const n = Number(urlMaxWeight);
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  }, [urlMaxWeight]);
+
   const filters: ProductFilters = useMemo(() => {
     let minCarat: number | undefined;
     let maxCarat: number | undefined;
@@ -286,6 +339,8 @@ export const ProductCatalogPage: React.FC = () => {
       diamondCert: diamondCert || undefined,
       minCarat,
       maxCarat,
+      minWeight: parsedUrlMinWeight,
+      maxWeight: parsedUrlMaxWeight,
       sort: 'display_order',
       page,
       limit: 12
@@ -304,6 +359,8 @@ export const ProductCatalogPage: React.FC = () => {
     diamondShape,
     diamondCert,
     caratRange,
+    parsedUrlMinWeight,
+    parsedUrlMaxWeight,
     page
   ]);
 
@@ -432,12 +489,38 @@ export const ProductCatalogPage: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCommitWeightRange = (nextMinRaw: string, nextMaxRaw: string) => {
+    if (validateWeightRange(nextMinRaw, nextMaxRaw) !== null) return;
+    const minStr = nextMinRaw.trim();
+    const maxStr = nextMaxRaw.trim();
+    updateUrlParams((next) => {
+      if (minStr) next.set('minWeight', minStr);
+      else next.delete('minWeight');
+      if (maxStr) next.set('maxWeight', maxStr);
+      else next.delete('maxWeight');
+    });
+  };
+
+  const handleClearWeightFilter = () => {
+    setWeightDraftState({
+      urlMin: '',
+      urlMax: '',
+      minText: '',
+      maxText: ''
+    });
+    updateUrlParams((next) => {
+      next.delete('minWeight');
+      next.delete('maxWeight');
+    });
+  };
+
   const handleClearAllFilters = () => {
     if (searchDebounceRef.current !== null) {
       window.clearTimeout(searchDebounceRef.current);
       searchDebounceRef.current = null;
     }
     setSearchDraftState({ urlValue: '', text: '' });
+    setWeightDraftState({ urlMin: '', urlMax: '', minText: '', maxText: '' });
     setMobileDraftSearch('');
     setMobileDraftCategoryId('');
     setMobileDraftSubcategoryId('');
@@ -450,6 +533,8 @@ export const ProductCatalogPage: React.FC = () => {
     setMobileDraftShape('');
     setMobileDraftCert('');
     setMobileDraftCarat('');
+    setMobileDraftMinWeight('');
+    setMobileDraftMaxWeight('');
     setSearchParams(new URLSearchParams());
     setMobileFiltersOpen(false);
   };
@@ -467,16 +552,27 @@ export const ProductCatalogPage: React.FC = () => {
     setMobileDraftShape(diamondShape);
     setMobileDraftCert(diamondCert);
     setMobileDraftCarat(caratRange);
+    setMobileDraftMinWeight(urlMinWeight);
+    setMobileDraftMaxWeight(urlMaxWeight);
     setMobileFiltersOpen(true);
   };
 
   const handleApplyMobileDrawer = () => {
+    if (mobileWeightError) return;
     if (searchDebounceRef.current !== null) {
       window.clearTimeout(searchDebounceRef.current);
       searchDebounceRef.current = null;
     }
     const trimmed = mobileDraftSearch.trim();
+    const minStr = mobileDraftMinWeight.trim();
+    const maxStr = mobileDraftMaxWeight.trim();
     setSearchDraftState({ urlValue: trimmed, text: trimmed });
+    setWeightDraftState({
+      urlMin: minStr,
+      urlMax: maxStr,
+      minText: minStr,
+      maxText: maxStr
+    });
     const next = new URLSearchParams();
     if (trimmed) next.set('search', trimmed);
     if (mobileDraftCategoryId) next.set('categoryId', mobileDraftCategoryId);
@@ -490,6 +586,8 @@ export const ProductCatalogPage: React.FC = () => {
     if (mobileDraftShape) next.set('diamondShape', mobileDraftShape);
     if (mobileDraftCert) next.set('diamondCert', mobileDraftCert);
     if (mobileDraftCarat) next.set('caratRange', mobileDraftCarat);
+    if (minStr) next.set('minWeight', minStr);
+    if (maxStr) next.set('maxWeight', maxStr);
     setSearchParams(next);
     setMobileFiltersOpen(false);
   };
@@ -588,6 +686,19 @@ export const ProductCatalogPage: React.FC = () => {
       key: 'caratRange',
       label: `Weight: ${rangeObj?.label || caratRange}`,
       onClear: () => handleToggleDiamondParam('caratRange', caratRange)
+    });
+  }
+  if (parsedUrlMinWeight !== undefined || parsedUrlMaxWeight !== undefined) {
+    const label =
+      parsedUrlMinWeight !== undefined && parsedUrlMaxWeight !== undefined
+        ? `Weight: ${parsedUrlMinWeight}g – ${parsedUrlMaxWeight}g`
+        : parsedUrlMinWeight !== undefined
+        ? `Min Weight: ${parsedUrlMinWeight}g`
+        : `Max Weight: ${parsedUrlMaxWeight}g`;
+    activeFilterChips.push({
+      key: 'weightRange',
+      label,
+      onClear: handleClearWeightFilter
     });
   }
 
@@ -759,8 +870,8 @@ export const ProductCatalogPage: React.FC = () => {
 
       {/* Main Layout: Filters Sidebar + Grid */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Desktop Filter Sidebar - Widened with slightly increased typography */}
-        <aside className="hidden lg:block w-full lg:w-[320px] xl:w-[360px] 2xl:w-[380px] shrink-0 space-y-6 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm self-start sticky top-28">
+        {/* Desktop Filter Sidebar - Responsive width across lg (1024px) & xl (1280px+) */}
+        <aside className="hidden lg:block w-full lg:w-[270px] xl:w-[330px] 2xl:w-[370px] shrink-0 space-y-6 bg-white p-5 xl:p-6 rounded-2xl border border-stone-200 shadow-sm self-start sticky top-28">
           <div className="flex items-center justify-between pb-3.5 border-b border-stone-200">
             <h2 className="font-serif font-bold text-base text-burgundy-950 flex items-center gap-2.5">
               <Filter className="w-4.5 h-4.5 text-gold-600" />
@@ -1288,6 +1399,106 @@ export const ProductCatalogPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* Weight Range (Grams) */}
+          <div className="space-y-2.5 pt-2 border-t border-stone-100">
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-[13px] font-bold uppercase tracking-wider text-stone-800">
+                Weight Range (Grams)
+              </span>
+              {(urlMinWeight || urlMaxWeight || minWeightInput || maxWeightInput) && (
+                <button
+                  type="button"
+                  onClick={handleClearWeightFilter}
+                  className="text-[11px] font-semibold text-burgundy-700 hover:text-burgundy-900 underline underline-offset-2"
+                >
+                  Clear Weight Filter
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label
+                  htmlFor="catalog-min-weight"
+                  className="block text-[11px] font-semibold text-stone-600 mb-1"
+                >
+                  Min Weight (g)
+                </label>
+                <input
+                  id="catalog-min-weight"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  value={minWeightInput}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setWeightDraftState({
+                      urlMin: urlMinWeight,
+                      urlMax: urlMaxWeight,
+                      minText: nextVal,
+                      maxText: maxWeightInput
+                    });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleCommitWeightRange(minWeightInput, maxWeightInput);
+                    }
+                  }}
+                  placeholder="e.g. 10"
+                  className="w-full text-sm px-2.5 py-2 border border-stone-300 rounded-xl outline-none focus:border-gold-500 text-stone-900 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="catalog-max-weight"
+                  className="block text-[11px] font-semibold text-stone-600 mb-1"
+                >
+                  Max Weight (g)
+                </label>
+                <input
+                  id="catalog-max-weight"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  value={maxWeightInput}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setWeightDraftState({
+                      urlMin: urlMinWeight,
+                      urlMax: urlMaxWeight,
+                      minText: minWeightInput,
+                      maxText: nextVal
+                    });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleCommitWeightRange(minWeightInput, maxWeightInput);
+                    }
+                  }}
+                  placeholder="e.g. 30"
+                  className="w-full text-sm px-2.5 py-2 border border-stone-300 rounded-xl outline-none focus:border-gold-500 text-stone-900 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+              </div>
+            </div>
+
+            {desktopWeightError && (
+              <p className="text-[11px] font-medium text-red-600" role="alert">
+                {desktopWeightError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={Boolean(desktopWeightError)}
+              onClick={() => handleCommitWeightRange(minWeightInput, maxWeightInput)}
+              className="w-full py-2 px-3 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 disabled:opacity-45 disabled:cursor-not-allowed text-gold-200 text-xs font-semibold transition-colors"
+            >
+              Apply Weight Filter
+            </button>
+          </div>
         </aside>
 
         {/* Products Grid Area */}
@@ -1349,9 +1560,9 @@ export const ProductCatalogPage: React.FC = () => {
             </div>
           ) : products.length > 0 ? (
             <StaggerReveal
-              key={`${effectiveCategoryId}-${urlSubcategoryId}-${effectiveCategorySlug}-${metalType}-${purity}-${page}-${urlSearch}`}
+              key={`${effectiveCategoryId}-${urlSubcategoryId}-${effectiveCategorySlug}-${metalType}-${purity}-${urlMinWeight}-${urlMaxWeight}-${page}-${urlSearch}`}
               staggerMs={55}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5 xl:gap-6"
             >
               {products.map((product) => (
                 <ProductCard key={product._id} product={product} />
@@ -1801,6 +2012,64 @@ export const ProductCatalogPage: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Weight Range (Grams) */}
+              <div className="pt-2 border-t border-stone-200 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="block text-[10.5px] font-bold uppercase tracking-wider text-stone-700">
+                    Weight Range (Grams)
+                  </span>
+                  {(mobileDraftMinWeight || mobileDraftMaxWeight) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileDraftMinWeight('');
+                        setMobileDraftMaxWeight('');
+                      }}
+                      className="text-[10px] font-semibold text-burgundy-700 underline"
+                    >
+                      Clear Weight Filter
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="mobile-filter-min-weight" className="block text-[10px] text-stone-600 mb-0.5">
+                      Min Weight (g)
+                    </label>
+                    <input
+                      id="mobile-filter-min-weight"
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={mobileDraftMinWeight}
+                      onChange={(e) => setMobileDraftMinWeight(e.target.value)}
+                      placeholder="e.g. 10"
+                      className="w-full h-8 px-2.5 text-xs border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="mobile-filter-max-weight" className="block text-[10px] text-stone-600 mb-0.5">
+                      Max Weight (g)
+                    </label>
+                    <input
+                      id="mobile-filter-max-weight"
+                      type="number"
+                      min={0}
+                      step="0.1"
+                      value={mobileDraftMaxWeight}
+                      onChange={(e) => setMobileDraftMaxWeight(e.target.value)}
+                      placeholder="e.g. 30"
+                      className="w-full h-8 px-2.5 text-xs border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    />
+                  </div>
+                </div>
+                {mobileWeightError && (
+                  <p className="text-[10.5px] font-medium text-red-600" role="alert">
+                    {mobileWeightError}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Sticky Footer Action Buttons */}
@@ -1820,6 +2089,8 @@ export const ProductCatalogPage: React.FC = () => {
                   setMobileDraftShape('');
                   setMobileDraftCert('');
                   setMobileDraftCarat('');
+                  setMobileDraftMinWeight('');
+                  setMobileDraftMaxWeight('');
                 }}
                 className="w-1/3 py-2 border border-stone-300 rounded-xl text-xs font-bold text-stone-700 hover:bg-stone-50 active:scale-[0.98] transition-all"
               >
@@ -1827,8 +2098,9 @@ export const ProductCatalogPage: React.FC = () => {
               </button>
               <button
                 type="button"
+                disabled={Boolean(mobileWeightError)}
                 onClick={handleApplyMobileDrawer}
-                className="flex-1 py-2 bg-brand-maroon-gradient text-gold-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95 active:scale-[0.98] transition-all"
+                className="flex-1 py-2 bg-brand-maroon-gradient text-gold-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98] transition-all"
               >
                 Show Results
               </button>

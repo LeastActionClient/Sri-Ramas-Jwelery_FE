@@ -27,6 +27,7 @@ import { CategoryCarousel } from '@/components/customer/CategoryCarousel';
 import { PromotionalBannerCarousel } from '@/components/customer/PromotionalBannerCarousel';
 import { FounderLegacySection } from '@/components/customer/FounderLegacySection';
 import { BisTrustSection } from '@/components/customer/BisTrustSection';
+import { AppPromotionSection } from '@/components/customer/AppPromotionSection';
 import { SEO } from '@/components/common/SEO';
 import {
   AnimatedCTA,
@@ -100,7 +101,7 @@ const ShowroomCard: React.FC<{
         </div>
 
         {/* Showroom Details Content Layer (Expanded Card Size & High-Visibility Content) */}
-        <div className="relative z-10 p-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-8 min-h-[380px] sm:min-h-[420px] lg:min-h-[460px]">
+        <div className="relative z-10 p-5 sm:p-8 lg:p-12 xl:p-14 flex flex-col justify-between gap-6 sm:gap-8 min-h-[320px] sm:min-h-[380px] lg:min-h-[440px]">
           <div className="space-y-5 max-w-3xl">
             {/* Showroom Location / City Badge (100% High Visibility Solid Pill) */}
             <div className="flex flex-wrap items-center gap-3">
@@ -172,14 +173,14 @@ const ShowroomCard: React.FC<{
           </div>
 
           {/* Action Buttons: Get Directions & Enquire on WhatsApp */}
-          <div className="pt-6 border-t border-[#C49A3A]/40 flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-5 sm:pt-6 border-t border-[#C49A3A]/40 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4">
             <a
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl border-2 border-[#E5C775] hover:border-[#FFF1C2] bg-[#1A0307]/80 hover:bg-[#C49A3A]/25 text-[#FFE8A3] hover:text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C775]"
+              className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl border-2 border-[#E5C775] hover:border-[#FFF1C2] bg-[#1A0307]/80 hover:bg-[#C49A3A]/25 text-[#FFE8A3] hover:text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C775]"
             >
-              <ExternalLink className="w-4 h-4 text-[#E5C775]" />
+              <ExternalLink className="w-4 h-4 text-[#E5C775] shrink-0" />
               <span>Get Directions (Google Maps)</span>
             </a>
 
@@ -187,7 +188,7 @@ const ShowroomCard: React.FC<{
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-7 sm:px-9 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_6px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] border border-emerald-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_6px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] border border-emerald-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -410,7 +411,7 @@ export const HomePage: React.FC = () => {
       <section
         ref={heroContainerRef}
         id="hero-section"
-        className="relative overflow-hidden bg-burgundy-950 text-gold-100 border-b-2 border-gold-600/40 min-h-[92svh] sm:min-h-screen lg:min-h-[92vh] xl:h-screen pt-24 pb-12 sm:pt-28 sm:pb-12 lg:pt-24 lg:pb-10 flex items-center justify-center w-full max-w-full"
+        className="relative overflow-hidden bg-burgundy-950 text-gold-100 border-b-2 border-gold-600/40 min-h-[82svh] sm:min-h-[600px] md:min-h-[640px] lg:min-h-[680px] xl:h-screen pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-28 lg:pb-10 flex items-center justify-center w-full max-w-full"
       >
         <div className="hero-bg-layer absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
           <div className="hero-bg-parallax w-full h-full">
@@ -420,7 +421,7 @@ export const HomePage: React.FC = () => {
               loop
               muted
               playsInline
-              className="w-full h-full object-cover object-center scale-100 sm:scale-105 lg:scale-[1.22] brightness-[1.06] contrast-[1.04]"
+              className="w-full h-full object-cover object-center scale-100 sm:scale-105 lg:scale-105 xl:scale-[1.18] brightness-[1.06] contrast-[1.04]"
             />
           </div>
           {/* 
@@ -454,7 +455,7 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <p className="hero-desc text-[11px] sm:text-sm lg:text-base text-gold-100/90 max-w-lg font-light leading-relaxed mx-auto lg:mx-0 drop-shadow-md line-clamp-2 sm:line-clamp-none">
-                Welcome to Sri Ramas Jewellery. Celebrating 39 years of royal South Indian craftsmanship, BIS 916 Hallmarked bridal gold, exquisite temple jewellery, and certified diamonds.
+                Welcome to Sri Ramas Jewellery. Celebrating 40+ years of royal South Indian craftsmanship, BIS 916 Hallmarked bridal gold, exquisite temple jewellery, and certified diamonds.
               </p>
 
               <div className="flex flex-col min-[480px]:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-1 w-full">
@@ -497,7 +498,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="hero-trust-item inline-flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                  <span>39+ Years Craftsmanship</span>
+                  <span>40+ Years Craftsmanship</span>
                 </div>
                 <div className="hero-trust-item hidden min-[400px]:inline-flex sm:inline-flex items-center gap-1.5">
                   <Gem className="w-3.5 h-3.5 text-gold-400 shrink-0" />
@@ -562,8 +563,8 @@ export const HomePage: React.FC = () => {
           }}
         />
 
-        {/* Inner Content Container: Full width on mobile, balanced spacing on desktop */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-20 space-y-6">
+        {/* Inner Content Container: Full width on mobile, balanced spacing on tablet & desktop */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 xl:px-20 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <AnimatedHeading
               kicker="Masterpiece Showcase"
@@ -657,7 +658,7 @@ export const HomePage: React.FC = () => {
                 ? 'grid-cols-1 min-[480px]:grid-cols-2 max-w-2xl mx-auto'
                 : visibleFeaturedProducts.length === 3
                 ? 'grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3'
-                : 'grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4'
+                : 'grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }`}
           >
             {visibleFeaturedProducts.map((product) => (
@@ -809,7 +810,7 @@ export const HomePage: React.FC = () => {
                 <a
                   href={buildWhatsAppUrl({
                     type: 'GENERAL',
-                    customMessage: 'Hello Sri Ramas Jewellery, I would like to know more about your Temple Bridal Jewellery Collection.',
+                    customMessage: 'Vanakkam Sri Ramas Jewellery, I would like to know more about your Temple Bridal Jewellery Collection.',
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -955,7 +956,7 @@ export const HomePage: React.FC = () => {
                 <StaggerReveal staggerMs={70} className="space-y-2.5 text-xs sm:text-[13px] text-[#3B231E] pt-2">
                   <div className="flex items-start gap-2.5">
                     <Gem className="w-4 h-4 text-[#A4792B] shrink-0 mt-0.5" />
-                    <span>Transparent daily 24K & 999 bullion rate reference updated for showroom context</span>
+                    <span>Transparent daily 22K Gold &amp; Silver bullion rate reference updated for showroom context</span>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <ShieldCheck className="w-4 h-4 text-[#A4792B] shrink-0 mt-0.5" />
@@ -989,7 +990,12 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. SHOWROOM LOCATIONS & APPOINTMENTS (Red-boxed heading removed & card expanded) */}
+      {/* 6B. MOBILE APPLICATION PROMOTION SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AppPromotionSection variant="featured" />
+      </section>
+
+      {/* 7. SHOWROOM LOCATIONS & APPOINTMENTS (Red-boxed heading removed & card expanded) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
         {storesLoading ? (
           <div className="max-w-6xl mx-auto bg-white rounded-3xl p-10 border border-[#DEC48C] animate-pulse space-y-4">

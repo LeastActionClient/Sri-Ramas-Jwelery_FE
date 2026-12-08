@@ -48,6 +48,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/digigold" element={<DigiGoldPage />} />
         <Route path="/digisilver" element={<DigiSilverPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/heritage" element={<Navigate to="/about" replace />} />
         <Route path="/stores" element={<Navigate to="/" replace />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

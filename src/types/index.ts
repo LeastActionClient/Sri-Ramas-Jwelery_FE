@@ -39,7 +39,7 @@ export interface AuthTokens {
 
 // Rates
 export interface MetalRatePurity {
-  purity: string; // e.g. "24K", "22K", "18K", "999", "925"
+  purity: string; // e.g. "22K", "18K", "SILVER"
   ratePerGramPaise: number; // in integer paise (e.g. 745000 = ₹7,450.00)
 }
 
@@ -61,14 +61,12 @@ export interface MetalRate {
 
 export interface LiveRatesResponse {
   gold: {
-    '24K': number; // in paise
-    '22K': number;
-    '18K': number;
+    '22K': number; // in paise per gram
+    '18K': number; // in paise per gram
     lastUpdated?: string;
   };
   silver: {
-    '999': number;
-    '925': number;
+    rate: number; // common silver rate in paise per gram
     lastUpdated?: string;
   };
   effectiveDate: string;
@@ -305,10 +303,10 @@ export interface SchemePlan {
   fullDescription?: string;
   benefits?: string[];
   durationLabel?: string;
-  minimumMonthlyAmountPaise?: number;
-  minMonthlyAmountPaise?: number;
-  maxMonthlyAmountPaise?: number;
-  tenureMonths?: number;
+  minimumMonthlyAmountPaise?: number | null;
+  minMonthlyAmountPaise?: number | null;
+  maxMonthlyAmountPaise?: number | null;
+  tenureMonths?: number | null;
   bonusPercentage?: number;
   benefitDescription?: string;
   goldWeightBenefit?: boolean;

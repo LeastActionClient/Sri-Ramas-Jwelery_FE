@@ -16,7 +16,7 @@ import {
 import { cmsApi } from '@/services/api/cms.api';
 import { useRates } from '@/hooks/useRates';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
-import { formatPaiseToInr } from '@/utils/currency';
+import { formatPaiseToInr, calculateEightGramRatePaise } from '@/utils/currency';
 import { AnimatedCTA, ScrollReveal, StaggerReveal } from '@/components/motion';
 import { DigiEducationalSection } from './DigiEducationalSection';
 
@@ -49,13 +49,18 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
   const calcConfig = useMemo(() => {
     const cfg = content?.calculatorConfig;
+    const resolvedPurityKey = isGold
+      ? cfg?.purityKey === '18K'
+        ? '18K'
+        : '22K'
+      : 'SILVER';
     return {
       isEnabled: cfg?.isEnabled ?? true,
       minAmountInr: cfg?.minAmountInr ?? 100,
       maxAmountInr: cfg?.maxAmountInr ?? 1000000,
       decimalPrecision: Math.min(6, Math.max(2, cfg?.decimalPrecision ?? 4)),
       defaultAmountInr: cfg?.defaultAmountInr ?? (isGold ? 5000 : 1000),
-      purityKey: cfg?.purityKey || (isGold ? '24K' : '999'),
+      purityKey: resolvedPurityKey,
       disclaimerText: cfg?.disclaimerText || '',
     };
   }, [content, isGold]);
@@ -63,12 +68,18 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
   const ratePerGramPaise = useMemo(() => {
     if (!rates) return 0;
     if (isGold) {
-      const key = calcConfig.purityKey as '24K' | '22K' | '18K';
-      return rates.gold[key] || rates.gold['24K'] || 0;
+      const key = calcConfig.purityKey === '18K' ? '18K' : '22K';
+      return rates.gold[key] || rates.gold['22K'] || 0;
     }
-    const key = calcConfig.purityKey as '999' | '925';
-    return rates.silver[key] || rates.silver['999'] || 0;
+    return rates.silver.rate || 0;
   }, [rates, isGold, calcConfig.purityKey]);
+
+  const eightGramGoldPaise = useMemo(
+    () => (isGold ? calculateEightGramRatePaise(rates?.gold?.['22K'] || ratePerGramPaise) : 0),
+    [isGold, rates, ratePerGramPaise]
+  );
+
+  const metalLabel = isGold ? `${calcConfig.purityKey} Gold` : 'Silver';
 
   const ratePerGramInr = ratePerGramPaise / 100;
 
@@ -203,7 +214,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
           {
             question: 'How does DigiGold consultation work with Sri Ramas Jewellery?',
             answer:
-              'This page provides today’s live 24K reference rate and an indicative weight estimator so you can plan your gold goals transparently before speaking with our showroom team.',
+              'This page provides today’s live 22K (916) gold reference rate—including the 1 Pound (8g) equivalent—and an indicative weight estimator so you can plan your gold goals transparently before speaking with our showroom team.',
           },
           {
             question: 'Can I redeem value toward BIS 916 gold ornaments in showroom?',
@@ -218,14 +229,14 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
         ]
       : [
           {
-            question: 'What purity standard applies to DigiSilver reference rates?',
+            question: 'How is the DigiSilver reference rate calculated?',
             answer:
-              'Our DigiSilver reference rate tracks 999 Fine Silver bullion per gram, updated alongside showroom counter rate benchmarks.',
+              'Our DigiSilver reference rate tracks the unified daily Showroom Silver Rate per gram, updated alongside showroom counter rate benchmarks.',
           },
           {
             question: 'Can silver be redeemed for pooja silverware, articles, or ornaments?',
             answer:
-              'Yes. Visit our showrooms or connect with our specialists on WhatsApp to explore pooja utensils, silver lamps, bars, and silver ornaments crafted to certified purity.',
+              'Yes. Visit our showrooms or connect with our specialists on WhatsApp to explore pooja utensils, silver lamps, silver articles, and silver ornaments.',
           },
           {
             question: 'Does this website accept online silver deposits?',
@@ -239,7 +250,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
     type: isGold ? 'DIGIGOLD' : 'DIGISILVER',
     customMessage:
       computedResult.amountNum > 0 && computedResult.weightNum > 0
-        ? `Namaste Sri Ramas Jewellery,\n\nI was viewing Digi${isGold ? 'Gold' : 'Silver'} (${calcConfig.purityKey}) on your website and checked an indicative reference of ₹${Math.round(computedResult.amountNum).toLocaleString('en-IN')} (~${computedResult.weightNum.toFixed(calcConfig.decimalPrecision)} g).\n\nCould you share more details on showroom enrollment and redemption options?`
+        ? `Vanakkam Sri Ramas Jewellery,\n\nI was viewing Digi${isGold ? 'Gold' : 'Silver'} (${metalLabel}) on your website and checked an indicative reference of ₹${Math.round(computedResult.amountNum).toLocaleString('en-IN')} (~${computedResult.weightNum.toFixed(calcConfig.decimalPrecision)} g).\n\nCould you share more details on showroom enrollment and redemption options?`
         : undefined,
   });
 
@@ -250,20 +261,20 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
     const message =
       computedResult.amountNum > 0 && computedResult.weightNum > 0
-        ? `Namaste Sri Ramas Jewellery,\n\nI would like to confirm my Digi${isGold ? 'Gold' : 'Silver'} estimation from your website:\n• Entered Amount: ₹${formattedAmount}\n• Estimated ${calcConfig.purityKey} ${isGold ? 'Gold' : 'Silver'} Weight: ${formattedWeight} grams\n• Current Displayed Reference Rate: ₹${rateFormatted}/g\n\nPlease connect with me regarding showroom consultation and guidance.\n\nThank you!`
-        : `Namaste Sri Ramas Jewellery,\n\nI am interested in Digi${isGold ? 'Gold' : 'Silver'} (${calcConfig.purityKey}) live rates and showroom guidance. Please assist me.`;
+        ? `Vanakkam Sri Ramas Jewellery,\n\nI would like to confirm my Digi${isGold ? 'Gold' : 'Silver'} estimation from your website:\n• Entered Amount: ₹${formattedAmount}\n• Estimated ${metalLabel} Weight: ${formattedWeight} grams\n• Current Displayed Reference Rate: ${rateFormatted}/g\n\nPlease connect with me regarding showroom consultation and guidance.\n\nThank you!`
+        : `Vanakkam Sri Ramas Jewellery,\n\nI am interested in Digi${isGold ? 'Gold' : 'Silver'} (${metalLabel}) live rates and showroom guidance. Please assist me.`;
 
     return buildWhatsAppUrl({
       type: isGold ? 'DIGIGOLD' : 'DIGISILVER',
       customMessage: message,
     });
-  }, [buildWhatsAppUrl, computedResult, calcConfig, isGold, ratePerGramPaise]);
+  }, [buildWhatsAppUrl, computedResult, calcConfig, isGold, ratePerGramPaise, metalLabel]);
 
   const rateLabelText =
     content?.rateLabel ||
     (isGold
-      ? `Today's ${calcConfig.purityKey} Pure Gold Reference Rate`
-      : `Today's ${calcConfig.purityKey} Fine Silver Reference Rate`);
+      ? '22K Gold – 1 Pound (8g)'
+      : "Today's Silver Rate");
 
   const sourceBadgeText =
     content?.rateSourceLabel ||
@@ -283,16 +294,16 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
     : '/images/generated/digisilver-hero-bg.jpg';
 
   const eyebrowText = isGold
-    ? 'SRI RAMAS DIGIGOLD | 24K PURE GOLD'
-    : 'SRI RAMAS DIGISILVER | PURE SILVER';
+    ? 'SRI RAMAS DIGIGOLD | 22K (916) GOLD'
+    : 'SRI RAMAS DIGISILVER | LIVE SILVER RATE';
 
   const headingText = isGold
-    ? 'DIGIGOLD – SAVE IN PURE 24K GOLD'
-    : 'DIGISILVER – BUILD YOUR SILVER SAVINGS';
+    ? 'DIGIGOLD – SAVE IN 22K GOLD'
+    : 'DIGISILVER – SAVE IN SILVER';
 
   const descriptionText = isGold
     ? 'Start your gold savings journey with flexible investments and track your accumulated digital gold value with ease.'
-    : 'Discover a smarter way to save in digital silver and track your silver holdings conveniently.';
+    : 'Start saving in silver at your own pace, track today’s live showroom silver rate, and redeem your savings for silverware or silver jewellery anytime.';
 
   const secondaryCtaLabel = isGold ? 'EXPLORE DIGISILVER' : 'EXPLORE DIGIGOLD';
   const secondaryCtaHref = isGold ? '/digisilver' : '/digigold';
@@ -300,7 +311,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
   return (
     <div className="w-full min-h-screen">
       {/* 1. Full-Viewport Luxury Hero Section (No Outer Card Container) */}
-      <section className="relative w-full min-h-[calc(100vh-64px)] sm:min-h-[calc(100vh-72px)] flex items-center overflow-hidden bg-[#1A0307] text-gold-100 py-8 sm:py-12 lg:py-14 border-b-2 border-gold-500/30">
+      <section className="relative w-full min-h-[540px] lg:min-h-[calc(100vh-72px)] flex items-center overflow-hidden bg-[#1A0307] text-gold-100 py-8 sm:py-12 lg:py-14 border-b-2 border-gold-500/30">
         {/* Full-bleed Background Luxury Bullion Imagery */}
         <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
           <img
@@ -331,11 +342,11 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
         {/* Hero Content Container */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-12">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 xl:gap-12">
             {/* Left Content Column */}
-            <div className="space-y-4 sm:space-y-6 max-w-2xl">
+            <div className="space-y-4 sm:space-y-6 max-w-2xl min-w-0 flex-1">
               <ScrollReveal variant="fade-up" immediate>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-gold-400 bg-burgundy-950 p-0.5 shadow-luxury-gold shrink-0">
                     <img
                       src="/logo.jpg"
@@ -343,8 +354,8 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                       className="w-full h-full object-cover rounded-full"
                     />
                   </div>
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/20 text-gold-300 text-xs font-bold uppercase tracking-widest border border-gold-400/40 shadow-sm backdrop-blur-xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-gold-400" />
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-gold-400/20 text-gold-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest border border-gold-400/40 shadow-sm backdrop-blur-xs">
+                    <ShieldCheck className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                     <span>{eyebrowText}</span>
                   </div>
                 </div>
@@ -398,11 +409,11 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
             </div>
 
             {/* Right Column: Live Rate Display Card */}
-            <ScrollReveal variant="fade-up" delay={200} className="w-full lg:w-[380px] shrink-0">
+            <ScrollReveal variant="fade-up" delay={200} className="w-full lg:w-[370px] xl:w-[400px] shrink-0">
               <div className="bg-burgundy-950/90 backdrop-blur-md rounded-2xl border-2 border-gold-400/50 p-5 sm:p-6 lg:p-7 shadow-luxury-gold space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-gold-500/25 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/25 pb-3">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-300">
-                    <TrendingUp className="w-4 h-4 text-gold-400" />
+                    <TrendingUp className="w-4 h-4 text-gold-400 shrink-0" />
                     <span>Live Rate Display</span>
                   </span>
                   <span className="px-2.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-[11px] font-semibold text-gold-200">
@@ -410,8 +421,8 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                   </span>
                 </div>
 
-                <div className="space-y-1 py-1">
-                  <p className="text-xs sm:text-sm text-gold-200/85 font-medium">{rateLabelText}</p>
+                <div className="space-y-1.5 py-1">
+                  <p className="text-xs sm:text-sm text-gold-200/90 font-semibold">{rateLabelText}</p>
                   {ratesLoading ? (
                     <div className="h-10 w-44 rounded bg-gold-400/20 animate-pulse" />
                   ) : ratesError || ratePerGramPaise <= 0 ? (
@@ -428,8 +439,21 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                         <span>Refresh Rate</span>
                       </button>
                     </div>
+                  ) : isGold ? (
+                    <div className="space-y-2 pt-1">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-serif text-3xl sm:text-4xl font-extrabold text-[#FCE7B2] tabular-nums tracking-tight">
+                          {formatPaiseToInr(eightGramGoldPaise)}
+                        </span>
+                        <span className="text-xs sm:text-sm text-gold-300 font-medium">/ 1 Pound (8g)</span>
+                      </div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gold-400/10 border border-gold-400/25 text-xs text-gold-200 tabular-nums">
+                        <span>Per Gram ({calcConfig.purityKey}):</span>
+                        <strong className="text-[#FCE7B2]">{formatPaiseToInr(ratePerGramPaise)} / g</strong>
+                      </div>
+                    </div>
                   ) : (
-                    <div className="flex items-baseline gap-2 pt-1">
+                    <div className="flex flex-wrap items-baseline gap-2 pt-1">
                       <span className="font-serif text-3xl sm:text-4xl font-extrabold text-[#FCE7B2] tabular-nums tracking-tight">
                         {formatPaiseToInr(ratePerGramPaise)}
                       </span>
@@ -560,7 +584,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                     htmlFor="digi-weight-input"
                     className="block text-xs font-bold uppercase tracking-wider text-stone-700"
                   >
-                    Equivalent {isGold ? `${calcConfig.purityKey} Gold` : `${calcConfig.purityKey} Silver`} Weight (Grams)
+                    Equivalent {metalLabel} Weight (Grams)
                   </label>
                   <div className="relative">
                     <input
@@ -593,22 +617,22 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                   <span>{computedResult.error}</span>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-ivory-50 border border-gold-300/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-0.5">
+                <div className="p-4 rounded-xl bg-ivory-50 border border-gold-300/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="space-y-0.5 min-w-0">
                     <p className="text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-gold-700">
                       Indicative Estimation Result
                     </p>
-                    <p className="font-serif text-base sm:text-lg font-bold text-burgundy-950">
+                    <p className="font-serif text-base sm:text-lg font-bold text-burgundy-950 break-words">
                       ₹{Number(computedResult.amountNum || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}{' '}
                       ≈{' '}
                       <span className="text-gold-700">
                         {computedResult.weightNum.toFixed(calcConfig.decimalPrecision)} grams
                       </span>{' '}
-                      of {calcConfig.purityKey} {isGold ? 'Gold' : 'Silver'}
+                      of {metalLabel}
                     </p>
                   </div>
 
-                  <div className="flex flex-col min-[480px]:flex-row gap-2.5 w-full sm:w-auto shrink-0">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto shrink-0">
                     <AnimatedCTA
                       variant="whatsapp"
                       href={confirmWhatsAppHref}
@@ -659,10 +683,12 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
         <div className="group bg-white p-4 sm:p-5 md:p-6 rounded-2xl border border-gold-300/60 shadow-sm space-y-2 transition-all duration-300 hover:-translate-y-1 hover:border-gold-400 hover:shadow-luxury">
           <TrendingUp className="w-8 h-8 text-gold-700 hidden md:block" />
           <h3 className="font-serif text-base sm:text-lg font-bold text-burgundy-950">
-            Live Rate Transparency
+            Transparent Live Rates
           </h3>
           <p className="text-xs text-stone-600 leading-relaxed">
-            View authentic daily showroom bullion reference benchmarks for {calcConfig.purityKey} {isGold ? 'Gold' : 'Silver'} before you plan your purchase.
+            {isGold
+              ? 'Check today’s live 22K (916) gold reference rate clearly before planning your gold savings or showroom purchase.'
+              : 'View today’s official showroom silver rate per gram clearly before planning your silver savings or purchase.'}
           </p>
         </div>
 
@@ -672,17 +698,19 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
             Showroom Jewellery Choice
           </h3>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Consult our specialists to select BIS Hallmarked ornaments, wedding sets, or {isGold ? '24K' : '999'} coins/silverware aligned with your savings goal.
+            {isGold
+              ? 'Meet our showroom team to choose BIS 916 hallmarked gold ornaments, bridal sets, or 22K gold coins matching your savings.'
+              : 'Redeem your accumulated silver value for pooja silverware, silver lamps, utensils, gifts, or silver jewellery in our showroom.'}
           </p>
         </div>
 
         <div className="group bg-white p-4 sm:p-5 md:p-6 rounded-2xl border border-gold-300/60 shadow-sm space-y-2 transition-all duration-300 hover:-translate-y-1 hover:border-gold-400 hover:shadow-luxury">
           <ShieldCheck className="w-8 h-8 text-gold-700 hidden md:block" />
           <h3 className="font-serif text-base sm:text-lg font-bold text-burgundy-950">
-            Verified Showroom Settlement
+            Trusted Showroom Handover
           </h3>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Online wallet checkouts are disabled platform-wide. All receipts, hallmark verification, and handovers happen personally at Sri Ramas Jewellery showrooms.
+            All weights, purity checks, bills, and physical handovers are completed personally and safely at Sri Ramas Jewellery showrooms.
           </p>
         </div>
       </StaggerReveal>

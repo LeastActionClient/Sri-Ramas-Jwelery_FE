@@ -12,7 +12,6 @@ export const ratesApi = {
     } else if (Array.isArray(data.gold)) {
       data.gold.forEach((item: any) => {
         goldMap[item.purity] = item.ratePerGramPaise;
-        if (item.purity === '24K_FINE') goldMap['24K'] = item.ratePerGramPaise;
         if (item.purity === '22K_916') goldMap['22K'] = item.ratePerGramPaise;
       });
     }
@@ -23,21 +22,26 @@ export const ratesApi = {
     } else if (Array.isArray(data.silver)) {
       data.silver.forEach((item: any) => {
         silverMap[item.purity] = item.ratePerGramPaise;
-        if (item.purity === '999_FINE') silverMap['999'] = item.ratePerGramPaise;
-        if (item.purity === '925_STERLING') silverMap['925'] = item.ratePerGramPaise;
       });
     }
 
+    const commonSilverRate =
+      silverMap['SILVER'] ||
+      (Array.isArray(data.silver) && data.silver[0]?.ratePerGramPaise) ||
+      silverMap['999'] ||
+      silverMap['999_FINE'] ||
+      silverMap['925'] ||
+      silverMap['925_STERLING'] ||
+      0;
+
     return {
       gold: {
-        '24K': goldMap['24K'] || goldMap['24K_FINE'] || 0,
         '22K': goldMap['22K'] || goldMap['22K_916'] || 0,
         '18K': goldMap['18K'] || 0,
         lastUpdated: data.timestamp || new Date().toISOString(),
       },
       silver: {
-        '999': silverMap['999'] || silverMap['999_FINE'] || 0,
-        '925': silverMap['925'] || silverMap['925_STERLING'] || 0,
+        rate: commonSilverRate,
         lastUpdated: data.timestamp || new Date().toISOString(),
       },
       effectiveDate: data.effectiveDate || data.timestamp || new Date().toISOString(),

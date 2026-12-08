@@ -9,12 +9,16 @@ export const adminApi = {
     const enq = data.enquiries || {};
     const rates = data.todayRates || {};
 
-    const gold24 = rates.goldMap?.['24K'] || rates.gold?.find?.((r: any) => r.purity === '24K' || r.purity === '24K_FINE')?.ratePerGramPaise || 0;
     const gold22 = rates.goldMap?.['22K'] || rates.gold?.find?.((r: any) => r.purity === '22K' || r.purity === '22K_916')?.ratePerGramPaise || 0;
     const gold18 = rates.goldMap?.['18K'] || rates.gold?.find?.((r: any) => r.purity === '18K')?.ratePerGramPaise || 0;
 
-    const silver999 = rates.silverMap?.['999'] || rates.silver?.find?.((r: any) => r.purity === '999' || r.purity === '999_FINE')?.ratePerGramPaise || 0;
-    const silver925 = rates.silverMap?.['925'] || rates.silver?.find?.((r: any) => r.purity === '925_STERLING' || r.purity === '925')?.ratePerGramPaise || 0;
+    const silverRate =
+      rates.silverMap?.['SILVER'] ||
+      rates.silver?.find?.((r: any) => r.purity === 'SILVER')?.ratePerGramPaise ||
+      rates.silver?.[0]?.ratePerGramPaise ||
+      rates.silverMap?.['999'] ||
+      rates.silverMap?.['925'] ||
+      0;
 
     const activeLeads = typeof enq.activeLeads === 'number'
       ? enq.activeLeads
@@ -31,13 +35,11 @@ export const adminApi = {
       resolvedEnquiries: (enq.byStatus?.RESOLVED || 0) + (enq.byStatus?.CLOSED || 0),
       currentRates: {
         gold: {
-          '24K': gold24,
           '22K': gold22,
           '18K': gold18,
         },
         silver: {
-          '999': silver999,
-          '925': silver925,
+          rate: silverRate,
         },
         effectiveDate: rates.effectiveDate || rates.timestamp || new Date().toISOString(),
         isOverride: Boolean(rates.isManualOverride || rates.isOverride),

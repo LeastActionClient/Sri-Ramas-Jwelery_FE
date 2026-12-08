@@ -46,10 +46,10 @@ export const ProductDetailPage: React.FC = () => {
     const prodName = product.title || product.name || 'Jewellery Piece';
     const prodCode = product.sku || '';
     const customMessage = isOutOfStock
-      ? `Hello Sri Ramas Jewellery, I would like to enquire about ${prodName}${
+      ? `Vanakkam Sri Ramas Jewellery, I would like to enquire about ${prodName}${
           prodCode ? `, Product Code: ${prodCode}` : ''
         }. I see it is currently Out of Stock. Could you please share details on custom crafting timelines or next availability?`
-      : `Hello Sri Ramas Jewellery, I would like to enquire about ${prodName}${
+      : `Vanakkam Sri Ramas Jewellery, I would like to enquire about ${prodName}${
           prodCode ? `, Product Code: ${prodCode}` : ''
         }. Please share further details.`;
     return buildWhatsAppUrl({
@@ -111,6 +111,14 @@ export const ProductDetailPage: React.FC = () => {
   const grossWeight = product?.metal?.grossWeightGrams ?? product?.grossWeightGrams ?? null;
   const netWeight = product?.metal?.netWeightGrams ?? product?.netMetalWeightGrams ?? null;
   const stoneWeight = product?.stoneWeightGrams ?? (product?.categoryAttributes?.stoneWeightGrams ? Number(product.categoryAttributes.stoneWeightGrams) : null);
+  const actualWastage =
+    typeof product?.actualWastagePercent === 'number' && Number.isFinite(product.actualWastagePercent)
+      ? product.actualWastagePercent
+      : null;
+  const offerWastage =
+    typeof product?.offerWastagePercent === 'number' && Number.isFinite(product.offerWastagePercent)
+      ? product.offerWastagePercent
+      : null;
 
   // Dynamically assemble all available specification rows from CMS data
   const specRows = useMemo(() => {
@@ -557,6 +565,40 @@ export const ProductDetailPage: React.FC = () => {
                 </p>
               )}
             </div>
+
+            {/* Conditional Wastage Display (only rendered when Actual or Offer wastage is present) */}
+            {(actualWastage !== null || offerWastage !== null) && (
+              <div className="rounded-2xl bg-[#FAF3E5]/80 border border-[#C49A3A]/50 px-5 py-4 flex flex-wrap items-center gap-4 sm:gap-6 shadow-2xs">
+                {actualWastage !== null && offerWastage !== null ? (
+                  <>
+                    <div className="flex items-center gap-2 text-xs sm:text-sm text-stone-600">
+                      <span className="font-semibold uppercase tracking-wider text-[11px] text-stone-500">
+                        Actual Wastage:
+                      </span>
+                      <span className="line-through font-semibold text-stone-400 tabular-nums">
+                        {actualWastage}%
+                      </span>
+                    </div>
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#380711] text-[#FCE7B2] border border-[#C49A3A]/60 text-xs sm:text-sm font-bold shadow-xs tabular-nums">
+                      <span>Offer Wastage:</span>
+                      <span className="text-[#FFE28A]">{offerWastage}%</span>
+                    </div>
+                  </>
+                ) : actualWastage !== null ? (
+                  <div className="flex items-center gap-2 text-xs sm:text-sm text-[#380711] tabular-nums">
+                    <span className="font-semibold uppercase tracking-wider text-[11px] text-stone-600">
+                      Actual Wastage:
+                    </span>
+                    <span className="font-bold">{actualWastage}%</span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#380711] text-[#FCE7B2] border border-[#C49A3A]/60 text-xs sm:text-sm font-bold shadow-xs tabular-nums">
+                    <span>Offer Wastage:</span>
+                    <span className="text-[#FFE28A]">{offerWastage}%</span>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 
               DYNAMIC SPECIFICATIONS ACCORDION SECTION

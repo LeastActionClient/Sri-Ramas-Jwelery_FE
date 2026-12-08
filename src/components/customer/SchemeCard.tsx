@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SchemePlan } from '@/types';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
+import { formatPaiseToInr } from '@/utils/currency';
 
 interface SchemeCardProps {
   scheme: SchemePlan;
@@ -74,7 +75,23 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   const benefits = rawBenefits.slice(0, 3);
 
   // Description text - NO fake fallback string!
-  const descriptionText = (scheme.shortDescription || scheme.description || '').trim();
+  const descriptionText = (
+    scheme.shortDescription ||
+    scheme.fullDescription ||
+    scheme.description ||
+    ''
+  ).trim();
+
+  const durationText =
+    scheme.durationLabel?.trim() ||
+    (typeof scheme.tenureMonths === 'number' && scheme.tenureMonths > 0
+      ? `${scheme.tenureMonths} ${scheme.tenureMonths === 1 ? 'Month' : 'Months'}`
+      : '');
+  const minMonthlyPaise = scheme.minMonthlyAmountPaise ?? scheme.minimumMonthlyAmountPaise;
+  const formattedMonthlyAmount =
+    typeof minMonthlyPaise === 'number' && minMonthlyPaise > 0
+      ? formatPaiseToInr(minMonthlyPaise)
+      : '';
 
   // Dynamic image path with fallback
   const schemeImage =
@@ -87,8 +104,19 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
       ? '/images/schemes/swarna-pudhaiyaal.jpg'
       : '/images/schemes/sirapu-thittam.jpg');
 
-  // Navigation target to Contact Page form with scheme pre-fill
-  const enquireUrl = `/contact?type=SCHEME&scheme=${encodeURIComponent(scheme.name)}${scheme._id ? `&schemeId=${scheme._id}` : ''}`;
+  // Navigation target honoring admin-configured destination, defaulting to Contact scheme form
+  const rawDestination = (scheme.navigationDestination || '').trim();
+  const isExternalDestination = /^https?:\/\//i.test(rawDestination);
+  const resolvedButtonLabel = (scheme.buttonName ?? scheme.ctaText ?? '').trim();
+  const showActionButton =
+    scheme.buttonName !== '' && (Boolean(resolvedButtonLabel) || Boolean(scheme.ctaText));
+  const enquireUrl = !rawDestination || rawDestination === '/contact'
+    ? `/contact?type=SCHEME&scheme=${encodeURIComponent(scheme.name)}${scheme._id ? `&schemeId=${scheme._id}` : ''}`
+    : isExternalDestination
+    ? rawDestination
+    : rawDestination.startsWith('/')
+    ? rawDestination
+    : `/${rawDestination}`;
 
   // WhatsApp Enquiry link with pre-filled message
   const whatsappUrl = buildWhatsAppUrl({
@@ -120,8 +148,24 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
             <h4 className="font-serif text-lg font-bold text-[#38060F] leading-tight">
               {scheme.name || 'Savings Scheme Name'}
             </h4>
+            {(durationText || formattedMonthlyAmount) && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {durationText && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#380711]/10 border border-[#C49A3A]/40 text-[11px] font-semibold text-[#38060F]">
+                    <Calendar className="w-3 h-3 text-[#8C6018]" />
+                    <span>Duration: {durationText}</span>
+                  </span>
+                )}
+                {formattedMonthlyAmount && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F7EFE1] border border-[#C49A3A]/50 text-[11px] font-semibold text-[#38060F]">
+                    <Coins className="w-3 h-3 text-[#8C6018]" />
+                    <span>From {formattedMonthlyAmount} / month</span>
+                  </span>
+                )}
+              </div>
+            )}
             {descriptionText && (
-              <p className="text-xs text-stone-600 font-normal leading-relaxed mt-1.5">
+              <p className="text-xs text-stone-600 font-normal leading-relaxed mt-2">
                 {descriptionText}
               </p>
             )}
@@ -129,14 +173,14 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
 
           {benefits.length > 0 && (
             <div className="pt-2 border-t border-[#E8D7BF]/80">
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 {benefits.map((b, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-1 bg-[#F7EFE1] p-1.5 rounded-lg border border-[#E5D3BC]/80 text-[10px] text-stone-700 font-medium"
+                    className="flex items-center gap-1.5 bg-[#F7EFE1] p-1.5 rounded-lg border border-[#E5D3BC]/80 text-[11px] text-stone-700 font-medium"
                   >
                     {getBenefitIcon(b, idx, 'w-3 h-3 text-[#8C6018] shrink-0')}
-                    <span className="truncate">{b}</span>
+                    <span className="break-words">{b}</span>
                   </div>
                 ))}
               </div>
@@ -144,10 +188,10 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           )}
 
           <div className="pt-2 flex flex-wrap gap-2">
-            {scheme.buttonName !== '' && (
+            {showActionButton && (
               <div className="relative inline-flex items-center">
                 <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#460813] text-white text-xs font-semibold">
-                  <span>{scheme.buttonName || 'Enquire Now'}</span>
+                  <span>{resolvedButtonLabel || 'Enquire Now'}</span>
                   <span>→</span>
                 </span>
                 {onRemoveButton && (
@@ -178,7 +222,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
     <div
       className={`relative flex flex-col ${
         isReversed ? 'md:flex-row-reverse' : 'md:flex-row'
-      } items-stretch justify-between rounded-2xl sm:rounded-3xl border border-[#E5D2B8] shadow-[0_6px_28px_rgba(180,140,80,0.12)] hover:shadow-[0_12px_36px_rgba(180,140,80,0.22)] transition-all duration-300 overflow-hidden w-full group md:h-[350px] lg:h-[360px]`}
+      } items-stretch justify-between rounded-2xl sm:rounded-3xl border border-[#E5D2B8] shadow-[0_6px_28px_rgba(180,140,80,0.12)] hover:shadow-[0_12px_36px_rgba(180,140,80,0.22)] transition-all duration-300 overflow-hidden w-full group md:min-h-[340px] lg:min-h-[360px]`}
       style={{
         background: 'linear-gradient(180deg, #FFFDF8 0%, #FAF3E5 55%, #F4E8D3 100%)',
       }}
@@ -200,13 +244,31 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
       <div className="flex-1 p-6 sm:p-7 md:p-8 lg:p-9 flex flex-col justify-between h-full min-w-0">
         <div>
           {/* Scheme Title: Fully visible without distortion */}
-          <h3 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold text-[#38060F] leading-tight break-words line-clamp-2">
+          <h3 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold text-[#38060F] leading-tight break-words">
             {scheme.name}
           </h3>
 
-          {/* Scheme Description: Rendered only if present from admin/DB */}
+          {/* Duration & Monthly Installment Metadata Pills */}
+          {(durationText || formattedMonthlyAmount) && (
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-3">
+              {durationText && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#380711]/10 border border-[#C49A3A]/45 text-xs font-semibold text-[#38060F]">
+                  <Calendar className="w-3.5 h-3.5 text-[#8C6018] shrink-0" />
+                  <span>Duration: {durationText}</span>
+                </span>
+              )}
+              {formattedMonthlyAmount && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EFE1] border border-[#C49A3A]/60 text-xs font-semibold text-[#38060F]">
+                  <Coins className="w-3.5 h-3.5 text-[#8C6018] shrink-0" />
+                  <span>Starts at {formattedMonthlyAmount} / month</span>
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Scheme Description: Rendered completely when present from admin/DB */}
           {descriptionText ? (
-            <p className="text-xs sm:text-sm md:text-[15px] text-stone-600 font-normal leading-relaxed mt-2.5 max-w-2xl line-clamp-3">
+            <p className="text-xs sm:text-sm md:text-[15px] text-stone-600 font-normal leading-relaxed mt-3 max-w-2xl">
               {descriptionText}
             </p>
           ) : null}
@@ -215,14 +277,14 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         {/* 2. Benefits Strip (Rendered ONLY if benefits were actually added) */}
         {benefits.length > 0 && (
           <div className="mt-4 pt-3.5 border-t border-[#E8D7BF]/80">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
               {benefits.map((benefit, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-2.5 bg-[#F7EFE1]/90 px-3.5 py-2 rounded-xl border border-[#E5D3BC]/90 shadow-2xs"
+                  className="flex items-center gap-2.5 bg-[#F7EFE1]/90 px-3 py-2 rounded-xl border border-[#E5D3BC]/90 shadow-2xs min-w-0"
                 >
                   {getBenefitIcon(benefit, idx, 'w-4 h-4 text-[#8C6018] shrink-0 stroke-[1.8]')}
-                  <span className="text-xs sm:text-[13px] font-medium text-stone-700 leading-snug line-clamp-1">
+                  <span className="text-xs sm:text-[13px] font-medium text-stone-700 leading-snug break-words">
                     {benefit}
                   </span>
                 </div>
@@ -231,24 +293,36 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           </div>
         )}
 
-        {/* 3. Action Section: BOTH Enquire Now and WhatsApp Enquiry buttons */}
-        <div className="mt-4 pt-3 flex flex-col min-[480px]:flex-row items-stretch min-[480px]:items-center gap-3">
-          {scheme.buttonName !== '' && (
+        {/* 3. Action Section: Custom Admin CTA Button and WhatsApp Enquiry button */}
+        <div className="mt-4 pt-3 flex flex-col min-[480px]:flex-row flex-wrap items-stretch min-[480px]:items-center gap-2.5 sm:gap-3">
+          {showActionButton && (
             <div className="relative inline-flex items-center w-full min-[480px]:w-auto">
-              <Link
-                to={enquireUrl}
-                state={{
-                  scheme: {
-                    id: scheme._id,
-                    name: scheme.name,
-                    description: descriptionText,
-                  },
-                }}
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
-              >
-                <span>{scheme.buttonName?.trim() || 'Enquire Now'}</span>
-                <span className="text-sm group-hover:translate-x-1 transition-transform">→</span>
-              </Link>
+              {isExternalDestination ? (
+                <a
+                  href={enquireUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
+                >
+                  <span>{resolvedButtonLabel || 'Enquire Now'}</span>
+                  <span className="text-sm group-hover:translate-x-1 transition-transform">→</span>
+                </a>
+              ) : (
+                <Link
+                  to={enquireUrl}
+                  state={{
+                    scheme: {
+                      id: scheme._id,
+                      name: scheme.name,
+                      description: descriptionText,
+                    },
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
+                >
+                  <span>{resolvedButtonLabel || 'Enquire Now'}</span>
+                  <span className="text-sm group-hover:translate-x-1 transition-transform">→</span>
+                </Link>
+              )}
 
               {/* Editable small cancel (X) icon when rendered in preview/editor mode */}
               {onRemoveButton && (
@@ -281,9 +355,9 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         </div>
       </div>
 
-      {/* 4. Scheme Image Section: Exactly cropped and perfectly uniform across ALL cards */}
+      {/* 4. Scheme Image Section: Responsive width on tablets so content never clips */}
       <div
-        className={`w-full md:w-[420px] lg:w-[480px] xl:w-[520px] h-[240px] md:h-full shrink-0 relative overflow-hidden bg-stone-900 ${
+        className={`w-full md:w-[42%] lg:w-[45%] xl:w-[500px] h-[220px] sm:h-[260px] md:h-auto md:min-h-[340px] shrink-0 relative overflow-hidden bg-stone-900 ${
           isReversed
             ? 'border-b md:border-b-0 md:border-r border-[#E5D2B8]/80'
             : 'border-t md:border-t-0 md:border-l border-[#E5D2B8]/80'

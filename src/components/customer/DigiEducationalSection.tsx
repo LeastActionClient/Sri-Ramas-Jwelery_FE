@@ -17,23 +17,23 @@ export const DigiEducationalSection: React.FC<DigiEducationalSectionProps> = ({ 
   const isGold = metal === 'GOLD';
 
   const sectionTitle = isGold ? 'What is DigiGold?' : 'What is DigiSilver?';
-  const purityLabel = isGold ? '24K Pure Gold (999 Purity)' : '999 Fine Silver (99.9% Purity)';
+  const purityLabel = isGold ? '22K Gold (916 Standard)' : 'Common Silver Standard';
   const showcaseImage = isGold
     ? '/images/generated/digigold-split-showcase.jpg'
     : '/images/generated/digisilver-split-showcase.jpg';
 
   const conciseIntro = isGold
-    ? 'Sri Ramas DigiGold is a modern, reliable savings programme allowing you to accumulate certified 24K pure gold digitally at live counter benchmarks. Start with any flexible budget, watch your gold reserve grow transparently, and redeem for physical BIS 916 hallmarked jewellery or minted coins anytime at our showrooms.'
-    : 'Sri Ramas DigiSilver is a smarter, disciplined way to build precious silver savings in certified 999 fine silver. Save on your terms with zero locked tenures, track your accumulated silver holdings with live accuracy, and exchange for consecrated pooja silverware, ornaments, or silver bars at our counters.';
+    ? 'Sri Ramas DigiGold is a modern, reliable savings programme allowing you to accumulate 22K (916) gold digitally at live counter benchmarks. Start with any flexible budget, watch your gold reserve grow transparently, and redeem for physical BIS 916 hallmarked jewellery or minted coins anytime at our showrooms.'
+    : 'Sri Ramas DigiSilver helps you build silver savings smoothly at today’s showroom Silver Rate. Save in flexible amounts that fit your budget, check the equivalent silver weight anytime using live rates, and redeem it at our showroom for pooja silverware, utensils, gifts, or silver jewellery.';
 
   const featurePoints = isGold
     ? [
         {
           icon: ShieldCheck,
-          badge: '100% Purity',
-          title: '24K (999) Benchmark Purity',
+          badge: 'BIS 916 Gold',
+          title: '22K Gold (916) Benchmark',
           description:
-            'Every rupee allocated is backed by 24K 999 pure gold benchmarked to official daily bullion rates with zero purity compromise.',
+            'Every rupee allocated tracks our 22K (916) gold benchmarked to official daily showroom bullion rates with complete transparency.',
         },
         {
           icon: Wallet,
@@ -47,30 +47,30 @@ export const DigiEducationalSection: React.FC<DigiEducationalSectionProps> = ({ 
           badge: 'Counter Redemption',
           title: 'Physical Showroom Jewellery Handover',
           description:
-            'Exchange your digital gold balance for BIS 916 hallmarked bridal jewellery, antique temple sets, or gold coins at Sri Ramas Jewellery showrooms.',
+            'Exchange your digital gold balance for BIS 916 hallmarked bridal jewellery, antique temple sets, or 22K gold coins at Sri Ramas Jewellery showrooms.',
         },
       ]
     : [
         {
           icon: ShieldCheck,
-          badge: '999 Fineness',
-          title: '999 Fine Silver Standard',
+          badge: 'Live Rate',
+          title: 'Common Silver Rate Standard',
           description:
-            'All accumulated digital silver reflects 999 parts per thousand fine silver bullion rates, verified transparently every day.',
+            'Your savings follow our single official Showroom Silver Rate, updated clearly every day for full price confidence.',
         },
         {
           icon: Wallet,
-          badge: 'Accessible Savings',
-          title: 'Flexible Budgeting & Growth',
+          badge: 'Save Easily',
+          title: 'Flexible Amounts Any Time',
           description:
-            'Start your digital silver journey with modest sums, pause or add to your savings whenever you wish.',
+            'Begin saving with an amount comfortable for you and add to your silver savings whenever you wish.',
         },
         {
           icon: Scale,
-          badge: 'Pooja & Heirloom',
-          title: 'Pooja Silverware & Coin Exchange',
+          badge: 'Showroom Exchange',
+          title: 'Pooja Silverware & Jewellery Redemption',
           description:
-            'Redeem your accumulated silver for traditional pooja lamps, silver vessels, jewellery, or fine bullion bars at our showroom counters.',
+            'Exchange your accumulated silver value at our showroom for pooja lamps, silver vessels, silver gifts, or silver ornaments.',
         },
       ];
 
@@ -180,7 +180,7 @@ export const DigiEducationalSection: React.FC<DigiEducationalSectionProps> = ({ 
             <div className="p-3 sm:p-3.5 rounded-xl bg-white/80 border border-gold-300/60 text-center flex items-center justify-center gap-2 text-[11px] sm:text-xs text-burgundy-950 font-medium">
               <Gem className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-600 shrink-0" />
               <span>
-                Backed by 39+ Years of Trusted Sri Ramas Jewellery Heritage (Estd. 1987)
+                Backed by 40+ Years of Trusted Sri Ramas Jewellery Heritage (Estd. 1987)
               </span>
             </div>
           </div>

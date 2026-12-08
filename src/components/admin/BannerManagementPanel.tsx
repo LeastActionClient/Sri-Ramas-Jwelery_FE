@@ -57,7 +57,7 @@ const STATIC_PAGE_DESTINATIONS = [
   { label: 'Savings Schemes Page', value: '/schemes' },
   { label: 'DigiGold Page', value: '/digigold' },
   { label: 'DigiSilver Page', value: '/digisilver' },
-  { label: 'Heritage Page', value: '/heritage' },
+  { label: 'About Us Page', value: '/about' },
   { label: 'Contact Us Page', value: '/contact' }
 ];
 
