@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { schemesApi } from '@/services/api/schemes.api';
 import { SchemeCard } from '@/components/customer/SchemeCard';
+import { AppPromotionSection } from '@/components/customer/AppPromotionSection';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
 import { ScrollReveal } from '@/components/motion';
 import { SchemePlan } from '@/types';
@@ -170,7 +171,7 @@ export const SchemesPage: React.FC = () => {
                   <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#FFE082] stroke-2" />
                 </div>
                 <span className="text-[11px] sm:text-xs md:text-sm font-semibold text-white/95 leading-tight">
-                  Trusted Since 1947
+                  Trusted Since 1987
                 </span>
               </div>
 
@@ -323,6 +324,13 @@ export const SchemesPage: React.FC = () => {
             </div>
           </div>
         </ScrollReveal>
+
+        {/* Mobile App Promotion */}
+        <AppPromotionSection
+          variant="featured"
+          context="schemes"
+          className="mt-10 sm:mt-12"
+        />
       </section>
     </div>
   );

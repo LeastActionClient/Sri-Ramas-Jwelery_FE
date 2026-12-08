@@ -406,8 +406,13 @@ function adaptDigiContent(rawListOrObj: any, metal: 'GOLD' | 'SILVER'): DigiCont
           minAmountInr: calcRaw.minAmountInr ?? 100,
           maxAmountInr: calcRaw.maxAmountInr ?? 1000000,
           decimalPrecision: calcRaw.decimalPrecision ?? 4,
-          defaultAmountInr: calcRaw.defaultAmountInr ?? 5000,
-          purityKey: calcRaw.purityKey || (metal === 'GOLD' ? '24K' : '999'),
+          defaultAmountInr: calcRaw.defaultAmountInr ?? (metal === 'GOLD' ? 5000 : 1000),
+          purityKey:
+            metal === 'GOLD'
+              ? calcRaw.purityKey === '18K'
+                ? '18K'
+                : '22K'
+              : 'SILVER',
           disclaimerText: calcRaw.disclaimerText || '',
         }
       : {
@@ -415,8 +420,8 @@ function adaptDigiContent(rawListOrObj: any, metal: 'GOLD' | 'SILVER'): DigiCont
           minAmountInr: 100,
           maxAmountInr: 1000000,
           decimalPrecision: 4,
-          defaultAmountInr: 5000,
-          purityKey: metal === 'GOLD' ? '24K' : '999',
+          defaultAmountInr: metal === 'GOLD' ? 5000 : 1000,
+          purityKey: metal === 'GOLD' ? '22K' : 'SILVER',
           disclaimerText: '',
         },
     faqs: Array.isArray(raw.faqItems)

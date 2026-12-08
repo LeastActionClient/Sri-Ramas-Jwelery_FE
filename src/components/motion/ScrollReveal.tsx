@@ -75,7 +75,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       const obs = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
               setPhase('visible');
               if (once) {
                 obs.unobserve(entry.target);

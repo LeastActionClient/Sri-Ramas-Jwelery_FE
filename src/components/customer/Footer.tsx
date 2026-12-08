@@ -20,6 +20,7 @@ import {
 import { categoriesApi } from '@/services/api/categories.api';
 import { ScrollReveal, StaggerReveal } from '@/components/motion';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
+import { AppPromotionSection } from '@/components/customer/AppPromotionSection';
 
 export const Footer: React.FC = () => {
   const { primaryStore, buildWhatsAppUrl } = useStoreWhatsApp();
@@ -62,7 +63,7 @@ export const Footer: React.FC = () => {
     type: 'SHOWROOM',
     storeName: 'Sri Ramas Jewellery',
     phoneNumber: '916382573997',
-    customMessage: 'Hello Sri Ramas Jewellery, I would like to make an enquiry regarding your jewellery collections.',
+    customMessage: 'Vanakkam Sri Ramas Jewellery, I would like to make an enquiry regarding your jewellery collections.',
   });
 
   const socialLinks = [
@@ -159,8 +160,8 @@ export const Footer: React.FC = () => {
       </div>
 
       {/* 2. Main 4-Column Footer Layout */}
-      <ScrollReveal variant="fade-up" distance={16} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+      <ScrollReveal variant="fade-up" distance={16} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6 pr-16 sm:pr-20 lg:pr-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 xl:gap-10">
           {/* Column 1: Brand Identity & Social Links (4 cols on lg) */}
           <div className="lg:col-span-4 space-y-3">
             <div className="flex items-center gap-3">
@@ -219,6 +220,9 @@ export const Footer: React.FC = () => {
                 <MessageCircle className="w-4 h-4" />
               </a>
             </div>
+
+            {/* Official Mobile App Store Download Links */}
+            <AppPromotionSection variant="footer" />
           </div>
 
           {/* Column 2: Contact Information & Showroom (3 cols on lg) */}
@@ -275,7 +279,7 @@ export const Footer: React.FC = () => {
                   <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
                 </div>
                 <a
-                  href={`https://wa.me/916382573997`}
+                  href={showroomWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#25D366] hover:text-white font-semibold text-sm tracking-wide transition-colors inline-flex items-center gap-1.5"

@@ -8,6 +8,17 @@ export function paiseToRupees(paise: number | undefined | null): number {
   return paise / 100;
 }
 
+/**
+ * Calculate 1 Pound (8 Grams / 1 Sovereign) gold rate in integer paise
+ * from the authoritative per-gram rate in paise.
+ */
+export function calculateEightGramRatePaise(ratePerGramPaise: number | undefined | null): number {
+  if (ratePerGramPaise === undefined || ratePerGramPaise === null || isNaN(ratePerGramPaise)) {
+    return 0;
+  }
+  return Math.round(ratePerGramPaise * 8);
+}
+
 export function rupeesToPaise(rupees: number | undefined | null): number {
   if (rupees === undefined || rupees === null || isNaN(rupees)) return 0;
   return Math.round(rupees * 100);

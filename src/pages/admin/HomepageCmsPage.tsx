@@ -42,7 +42,12 @@ function buildDigiDraft(existing: DigiContent | null | undefined, metal: 'GOLD' 
     decimalPrecision: existing?.calculatorConfig?.decimalPrecision ?? 4,
     defaultAmountInr:
       existing?.calculatorConfig?.defaultAmountInr ?? (metal === 'GOLD' ? 5000 : 1000),
-    purityKey: existing?.calculatorConfig?.purityKey || (metal === 'GOLD' ? '24K' : '999'),
+    purityKey:
+      metal === 'GOLD'
+        ? existing?.calculatorConfig?.purityKey === '18K'
+          ? '18K'
+          : '22K'
+        : 'SILVER',
     disclaimerText:
       existing?.calculatorConfig?.disclaimerText ||
       'Estimates are indicative benchmarks based on authoritative published bullion rates. Physical conversion and advisory are conducted at Sri Ramas Jewellery showrooms.',
@@ -124,7 +129,7 @@ export const HomepageCmsPage: React.FC<HomepageCmsPageProps> = ({ defaultTab = '
           maxAmountInr: Number(activeDigiDraft.maxAmountInr) || 1000000,
           decimalPrecision: Math.min(6, Math.max(2, Number(activeDigiDraft.decimalPrecision) || 4)),
           defaultAmountInr: Number(activeDigiDraft.defaultAmountInr) || (digiMetal === 'GOLD' ? 5000 : 1000),
-          purityKey: activeDigiDraft.purityKey || (digiMetal === 'GOLD' ? '24K' : '999'),
+          purityKey: activeDigiDraft.purityKey || (digiMetal === 'GOLD' ? '22K' : 'SILVER'),
           disclaimerText: stripHtmlAndControlChars(activeDigiDraft.disclaimerText).trim() || undefined,
         },
       });
@@ -224,7 +229,7 @@ export const HomepageCmsPage: React.FC<HomepageCmsPageProps> = ({ defaultTab = '
       {activeTab === 'DIGI' && (
         <div className="space-y-6">
           {/* Metal Sub-Tabs */}
-          <div className="flex items-center gap-2 bg-[#FCF7EC] p-1.5 rounded-xl border border-gold-300/80 w-fit">
+          <div className="flex flex-wrap items-center gap-2 bg-[#FCF7EC] p-1.5 rounded-xl border border-gold-300/80 w-full sm:w-fit max-w-full">
             <button
               type="button"
               onClick={() => handleSelectDigiMetal('GOLD')}
@@ -354,15 +359,11 @@ export const HomepageCmsPage: React.FC<HomepageCmsPageProps> = ({ defaultTab = '
                   >
                     {digiMetal === 'GOLD' ? (
                       <>
-                        <option value="24K">24K Fine Gold</option>
                         <option value="22K">22K (916) Gold</option>
                         <option value="18K">18K Gold</option>
                       </>
                     ) : (
-                      <>
-                        <option value="999">999 Fine Silver</option>
-                        <option value="925">925 Sterling Silver</option>
-                      </>
+                      <option value="SILVER">Common Silver Rate</option>
                     )}
                   </select>
                 </div>

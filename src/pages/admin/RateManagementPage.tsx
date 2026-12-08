@@ -9,7 +9,12 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { ratesApi } from '@/services/api/rates.api';
-import { formatPaiseToInr, rupeesToPaise, paiseToRupees } from '@/utils/currency';
+import {
+  calculateEightGramRatePaise,
+  formatPaiseToInr,
+  rupeesToPaise,
+  paiseToRupees,
+} from '@/utils/currency';
 import { formatDateTime } from '@/utils/date';
 import { stripHtmlAndControlChars } from '@/utils/inputSanitize';
 
@@ -21,13 +26,11 @@ export const RateManagementPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   const [goldDraft, setGoldDraft] = useState<{
-    r24?: string;
     r22?: string;
     r18?: string;
   }>({});
   const [silverDraft, setSilverDraft] = useState<{
-    r999?: string;
-    r925?: string;
+    rate?: string;
   }>({});
   const [reason, setReason] = useState('Morning showroom opening rate lock');
   const [sourceLabel, setSourceLabel] = useState('');
@@ -39,7 +42,6 @@ export const RateManagementPage: React.FC = () => {
 
   const effectiveGold = useMemo(
     () => ({
-      r24: goldDraft.r24 ?? (liveRates?.gold?.['24K'] ? String(paiseToRupees(liveRates.gold['24K'])) : ''),
       r22: goldDraft.r22 ?? (liveRates?.gold?.['22K'] ? String(paiseToRupees(liveRates.gold['22K'])) : ''),
       r18: goldDraft.r18 ?? (liveRates?.gold?.['18K'] ? String(paiseToRupees(liveRates.gold['18K'])) : ''),
     }),
@@ -48,8 +50,7 @@ export const RateManagementPage: React.FC = () => {
 
   const effectiveSilver = useMemo(
     () => ({
-      r999: silverDraft.r999 ?? (liveRates?.silver?.['999'] ? String(paiseToRupees(liveRates.silver['999'])) : ''),
-      r925: silverDraft.r925 ?? (liveRates?.silver?.['925'] ? String(paiseToRupees(liveRates.silver['925'])) : ''),
+      rate: silverDraft.rate ?? (liveRates?.silver?.rate ? String(paiseToRupees(liveRates.silver.rate)) : ''),
     }),
     [silverDraft, liveRates]
   );
@@ -66,36 +67,28 @@ export const RateManagementPage: React.FC = () => {
 
     let ratesPayload: Array<{ purity: string; ratePerGramPaise: number }> = [];
     if (overrideMetal === 'GOLD') {
-      const r24 = Number(effectiveGold.r24);
       const r22 = Number(effectiveGold.r22);
       const r18 = Number(effectiveGold.r18);
       if (
-        !Number.isFinite(r24) ||
-        r24 <= 0 ||
         !Number.isFinite(r22) ||
         r22 <= 0 ||
         !Number.isFinite(r18) ||
         r18 <= 0
       ) {
-        setErrorMsg('All Gold purity rates (24K, 22K, 18K) must be positive amounts.');
+        setErrorMsg('Both Gold purity rates (22K and 18K) must be positive amounts.');
         return;
       }
       ratesPayload = [
-        { purity: '24K', ratePerGramPaise: rupeesToPaise(r24) },
         { purity: '22K', ratePerGramPaise: rupeesToPaise(r22) },
         { purity: '18K', ratePerGramPaise: rupeesToPaise(r18) },
       ];
     } else {
-      const r999 = Number(effectiveSilver.r999);
-      const r925 = Number(effectiveSilver.r925);
-      if (!Number.isFinite(r999) || r999 <= 0 || !Number.isFinite(r925) || r925 <= 0) {
-        setErrorMsg('Both Silver purity rates (999 and 925) must be positive amounts.');
+      const rSilver = Number(effectiveSilver.rate);
+      if (!Number.isFinite(rSilver) || rSilver <= 0) {
+        setErrorMsg('Silver Rate must be a positive amount.');
         return;
       }
-      ratesPayload = [
-        { purity: '999', ratePerGramPaise: rupeesToPaise(r999) },
-        { purity: '925', ratePerGramPaise: rupeesToPaise(r925) },
-      ];
+      ratesPayload = [{ purity: 'SILVER', ratePerGramPaise: rupeesToPaise(rSilver) }];
     }
 
     setSaving(true);
@@ -184,59 +177,60 @@ export const RateManagementPage: React.FC = () => {
           </span>
         </h2>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-4 text-center">
-          {/* 22K Gold: Featured benchmark banner on mobile spanning full 2 cols, regular 1 col on md+ */}
-          <div className="col-span-2 md:col-span-1 order-1 md:order-2 bg-gradient-to-br from-amber-50 to-amber-100/90 p-3.5 sm:p-4 rounded-xl border-2 border-gold-500 shadow-xs flex flex-row md:flex-col items-center justify-between md:justify-center gap-2">
-            <div className="text-left md:text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-center">
+          {/* 22K Gold (916) */}
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100/90 p-3.5 sm:p-4 rounded-xl border-2 border-gold-500 shadow-xs flex flex-row sm:flex-col items-center justify-between gap-2 min-w-0">
+            <div className="text-left sm:text-center">
               <span className="text-[11px] sm:text-xs font-bold text-burgundy-900 uppercase block tracking-wide">
-                22K 916 Gold
+                22K Gold (916)
               </span>
               <span className="text-[10px] text-burgundy-700 font-semibold block">
                 Standard Jewellery Gold
               </span>
             </div>
-            <div className="text-right md:text-center">
-              <span className="font-serif font-extrabold text-base sm:text-lg md:text-xl lg:text-2xl text-burgundy-950 block tracking-tight">
+            <div className="text-right sm:text-center">
+              <span className="font-serif font-extrabold text-base sm:text-lg md:text-xl lg:text-2xl text-burgundy-950 block tracking-tight tabular-nums">
                 {liveRates ? formatPaiseToInr(liveRates.gold['22K']) : '—'}
               </span>
-              <span className="text-[10px] text-stone-500">per gram</span>
+              <span className="text-[10px] text-stone-600 block">per gram</span>
+              {liveRates?.gold?.['22K'] ? (
+                <span className="text-[10px] font-semibold text-burgundy-800 block mt-0.5 tabular-nums">
+                  1 Pound (8g): {formatPaiseToInr(calculateEightGramRatePaise(liveRates.gold['22K']))}
+                </span>
+              ) : null}
             </div>
           </div>
 
-          {/* 24K Gold */}
-          <div className="col-span-1 order-2 md:order-1 bg-ivory-50 p-3 sm:p-3.5 rounded-xl border border-stone-200 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-stone-600 uppercase block">24K Gold</span>
-            <span className="font-serif font-bold text-xs min-[360px]:text-sm sm:text-base md:text-lg text-burgundy-950 block my-1 tracking-tight truncate">
-              {liveRates ? formatPaiseToInr(liveRates.gold['24K']) : '—'}
-            </span>
-            <span className="text-[10px] text-stone-400">per gram</span>
-          </div>
-
           {/* 18K Gold */}
-          <div className="col-span-1 order-3 md:order-3 bg-ivory-50 p-3 sm:p-3.5 rounded-xl border border-stone-200 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-stone-600 uppercase block">18K Gold</span>
-            <span className="font-serif font-bold text-xs min-[360px]:text-sm sm:text-base md:text-lg text-burgundy-950 block my-1 tracking-tight truncate">
-              {liveRates ? formatPaiseToInr(liveRates.gold['18K']) : '—'}
-            </span>
-            <span className="text-[10px] text-stone-400">per gram</span>
+          <div className="bg-ivory-50 p-3.5 sm:p-4 rounded-xl border border-stone-200 flex flex-row sm:flex-col items-center justify-between gap-2 min-w-0">
+            <div className="text-left sm:text-center">
+              <span className="text-[11px] sm:text-xs font-bold text-stone-700 uppercase block tracking-wide">
+                18K Gold
+              </span>
+              <span className="text-[10px] text-stone-500 block">Fine &amp; Diamond Gold</span>
+            </div>
+            <div className="text-right sm:text-center">
+              <span className="font-serif font-bold text-base sm:text-lg md:text-xl text-burgundy-950 block tracking-tight tabular-nums">
+                {liveRates ? formatPaiseToInr(liveRates.gold['18K']) : '—'}
+              </span>
+              <span className="text-[10px] text-stone-500 block">per gram</span>
+            </div>
           </div>
 
-          {/* 999 Silver */}
-          <div className="col-span-1 order-4 md:order-4 bg-stone-50 p-3 sm:p-3.5 rounded-xl border border-stone-300 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-stone-700 uppercase block">999 Silver</span>
-            <span className="font-serif font-bold text-xs min-[360px]:text-sm sm:text-base md:text-lg text-burgundy-950 block my-1 tracking-tight truncate">
-              {liveRates ? formatPaiseToInr(liveRates.silver['999']) : '—'}
-            </span>
-            <span className="text-[10px] text-stone-500">per gram</span>
-          </div>
-
-          {/* 925 Silver */}
-          <div className="col-span-1 order-5 md:order-5 bg-stone-50 p-3 sm:p-3.5 rounded-xl border border-stone-300 flex flex-col justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-stone-700 uppercase block">925 Silver</span>
-            <span className="font-serif font-bold text-xs min-[360px]:text-sm sm:text-base md:text-lg text-burgundy-950 block my-1 tracking-tight truncate">
-              {liveRates ? formatPaiseToInr(liveRates.silver['925']) : '—'}
-            </span>
-            <span className="text-[10px] text-stone-500">per gram</span>
+          {/* Common Silver Rate */}
+          <div className="bg-stone-50 p-3.5 sm:p-4 rounded-xl border border-stone-300 flex flex-row sm:flex-col items-center justify-between gap-2 min-w-0">
+            <div className="text-left sm:text-center">
+              <span className="text-[11px] sm:text-xs font-bold text-stone-700 uppercase block tracking-wide">
+                Silver Rate
+              </span>
+              <span className="text-[10px] text-stone-500 block">Common Silver Benchmark</span>
+            </div>
+            <div className="text-right sm:text-center">
+              <span className="font-serif font-bold text-base sm:text-lg md:text-xl text-burgundy-950 block tracking-tight tabular-nums">
+                {liveRates ? formatPaiseToInr(liveRates.silver.rate) : '—'}
+              </span>
+              <span className="text-[10px] text-stone-500 block">per gram</span>
+            </div>
           </div>
         </div>
 
@@ -263,11 +257,11 @@ export const RateManagementPage: React.FC = () => {
       </div>
 
       {/* Manual Rate Override Form (Gold & Silver) */}
-      <div className="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 lg:p-8 shadow-sm space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 className="font-serif font-bold text-lg text-burgundy-950 flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-gold-600" />
+              <ShieldAlert className="w-5 h-5 text-gold-600 shrink-0" />
               <span>Manual Bullion Rate Override</span>
             </h2>
             <p className="text-xs text-stone-500 mt-1">
@@ -275,7 +269,7 @@ export const RateManagementPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(['GOLD', 'SILVER'] as const).map((m) => (
               <button
                 key={m}
@@ -287,7 +281,7 @@ export const RateManagementPage: React.FC = () => {
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                 }`}
               >
-                {m === 'GOLD' ? 'Gold (24K / 22K / 18K)' : 'Silver (999 / 925)'}
+                {m === 'GOLD' ? 'Gold (22K / 18K)' : 'Silver Rate'}
               </button>
             ))}
           </div>
@@ -295,21 +289,7 @@ export const RateManagementPage: React.FC = () => {
 
         <form onSubmit={handleOverrideSubmit} className="space-y-4 text-xs">
           {overrideMetal === 'GOLD' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block font-semibold uppercase text-stone-700 mb-1">
-                  Gold 24K Rate (₹ / Gram) *
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={effectiveGold.r24}
-                  onChange={(e) => setGoldDraft((d) => ({ ...d, r24: e.target.value }))}
-                  className="w-full p-2.5 border border-stone-300 rounded-lg outline-none focus:border-gold-500 font-mono font-bold text-sm"
-                />
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-semibold uppercase text-stone-700 mb-1">
                   Gold 22K (916) Rate (₹ / Gram) *
@@ -322,6 +302,11 @@ export const RateManagementPage: React.FC = () => {
                   onChange={(e) => setGoldDraft((d) => ({ ...d, r22: e.target.value }))}
                   className="w-full p-2.5 border-2 border-gold-400 rounded-lg outline-none focus:border-gold-500 font-mono font-bold text-sm bg-gold-50/50"
                 />
+                {Number(effectiveGold.r22) > 0 && (
+                  <p className="text-[11px] text-burgundy-800 font-medium mt-1 tabular-nums">
+                    1 Pound (8g) Public Display: {formatPaiseToInr(calculateEightGramRatePaise(rupeesToPaise(Number(effectiveGold.r22))))}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -342,29 +327,15 @@ export const RateManagementPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-semibold uppercase text-stone-700 mb-1">
-                  999 Fine Silver Rate (₹ / Gram) *
+                  Silver Rate (₹ / Gram) *
                 </label>
                 <input
                   type="number"
                   step="0.01"
                   required
-                  value={effectiveSilver.r999}
-                  onChange={(e) => setSilverDraft((d) => ({ ...d, r999: e.target.value }))}
+                  value={effectiveSilver.rate}
+                  onChange={(e) => setSilverDraft({ rate: e.target.value })}
                   className="w-full p-2.5 border-2 border-gold-400 rounded-lg outline-none focus:border-gold-500 font-mono font-bold text-sm bg-gold-50/40"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-stone-700 mb-1">
-                  925 Sterling Silver Rate (₹ / Gram) *
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={effectiveSilver.r925}
-                  onChange={(e) => setSilverDraft((d) => ({ ...d, r925: e.target.value }))}
-                  className="w-full p-2.5 border border-stone-300 rounded-lg outline-none focus:border-gold-500 font-mono font-bold text-sm"
                 />
               </div>
             </div>

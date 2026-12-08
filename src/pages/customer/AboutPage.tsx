@@ -1,359 +1,364 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Award, ShieldCheck, Gem, Users, ArrowRight } from 'lucide-react';
-import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
 import {
-  ScrollReveal,
-  StaggerReveal,
-  AnimatedHeading,
-  AnimatedCTA,
-} from '@/components/motion';
+  ShieldCheck,
+  Scale,
+  HeartHandshake,
+  Award,
+  Sparkles,
+  CheckCircle2,
+  MapPin,
+  ArrowRight,
+  Clock,
+} from 'lucide-react';
+import { ScrollReveal, StaggerReveal, AnimatedCTA } from '@/components/motion';
 import { FounderLegacySection } from '@/components/customer/FounderLegacySection';
 import { BisTrustSection } from '@/components/customer/BisTrustSection';
+import { AppPromotionSection } from '@/components/customer/AppPromotionSection';
 import { SEO } from '@/components/common/SEO';
 
-interface AnimatedCounterProps {
-  end: number;
-  suffix?: string;
-  prefix?: string;
-  durationMs?: number;
-  formatThousands?: boolean;
-}
+const JOURNEY_MILESTONES = [
+  {
+    year: '1987',
+    title: 'Started in Thanjavur',
+    description:
+      'Sri Ramas Jewellery began its journey in 1987 with a simple promise: honest jewellery, fair weights, and warm hospitality for every family.',
+  },
+  {
+    year: 'Trust Across Generations',
+    title: 'Growing with Families',
+    description:
+      'From weddings and baby naming ceremonies to festive gifting, parents, children, and grandchildren have returned to us for generations.',
+  },
+  {
+    year: 'BIS 916 Hallmark',
+    title: '100% Certified Quality',
+    description:
+      'Every gold ornament follows Government-approved BIS hallmarking standards, ensuring clear purity and peace of mind with every purchase.',
+  },
+  {
+    year: 'Today',
+    title: 'Traditional Trust, Modern Convenience',
+    description:
+      'Alongside our showroom in Thanjavur, customers can check daily live gold and silver rates, explore DigiGold, DigiSilver, and Savings Schemes online and on our mobile app.',
+  },
+];
 
-const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
-  end,
-  suffix = '',
-  prefix = '',
-  durationMs = 1000,
-  formatThousands = false,
-}) => {
-  const [count, setCount] = React.useState(0);
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const [hasAnimated, setHasAnimated] = React.useState(false);
+const CORE_VALUES = [
+  {
+    icon: ShieldCheck,
+    title: 'Purity First',
+    description:
+      'Every gold ornament is BIS 916 hallmarked and checked for exact quality so you buy with complete peace of mind.',
+  },
+  {
+    icon: Scale,
+    title: 'Honest Pricing',
+    description:
+      'We follow today’s live bullion rates and show exact gross weight, net weight, stone weight, and wastage clearly before billing.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Personal Care',
+    description:
+      'Our experienced showroom team listens to your needs and guides you without rush—whether you are choosing bridal sets or everyday gifts.',
+  },
+];
 
-  React.useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        if (entry.isIntersecting && !hasAnimated) {
-          setHasAnimated(true);
-          let startTime: number | null = null;
-
-          const animate = (timestamp: number) => {
-            if (!startTime) startTime = timestamp;
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / durationMs, 1);
-            // Fast easeOutCubic curve for punchy running numbers
-            const ease = 1 - Math.pow(1 - progress, 3);
-            const current = Math.floor(ease * end);
-            setCount(current);
-
-            if (progress < 1) {
-              requestAnimationFrame(animate);
-            } else {
-              setCount(end);
-            }
-          };
-
-          requestAnimationFrame(animate);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [end, durationMs, hasAnimated]);
-
-  const formattedValue = formatThousands
-    ? count.toLocaleString('en-IN')
-    : count.toString();
-
-  return (
-    <span ref={ref} className="font-serif font-extrabold text-2xl sm:text-3xl lg:text-4xl text-burgundy-900 block tabular-nums">
-      {prefix}{formattedValue}{suffix}
-    </span>
-  );
-};
+const WHY_CHOOSE_POINTS = [
+  {
+    title: 'Trusted Since 1987',
+    description: 'Over four decades of honest service and lasting family relationships in Thanjavur.',
+  },
+  {
+    title: 'Clear Weight & Purity Details',
+    description: 'Exact weight readings and clear wastage information shared openly for every piece.',
+  },
+  {
+    title: 'Handpicked Collections',
+    description: 'Traditional temple jewellery, bridal sets, daily-wear ornaments, diamond designs, and pooja silverware.',
+  },
+  {
+    title: 'Flexible Savings Options',
+    description: 'Plan ahead easily through our monthly jewellery savings schemes, DigiGold, and DigiSilver programmes.',
+  },
+  {
+    title: 'Showroom Support Anytime',
+    description: 'Direct assistance in person at South East Rampart, Thanjavur, as well as on phone and WhatsApp.',
+  },
+  {
+    title: 'Official Mobile App',
+    description: 'Stay updated with live rates, collections, and savings details directly on Android and iPhone.',
+  },
+];
 
 export const AboutPage: React.FC = () => {
-  const { buildWhatsAppUrl } = useStoreWhatsApp();
-
   return (
-    <div className="w-full min-h-screen">
+    <div className="w-full bg-[#FAF6EE] text-stone-800">
       <SEO
-        title="About Sri Ramas Jewellery | Our Heritage & Craftsmanship"
-        description="Discover the heritage, craftsmanship and jewellery traditions of Sri Ramas Jewellery, established in 1987."
+        title="About Us — Trusted Since 1987 | Sri Ramas Jewellery"
+        description="Learn about Sri Ramas Jewellery, Thanjavur—trusted since 1987 for BIS 916 hallmarked gold, silver, honest pricing, and caring showroom service."
         canonical="https://sriramasjewellery.com/about"
         breadcrumbs={[
           { name: 'Home', path: '/' },
-          { name: 'About & Heritage', path: '/about' }
+          { name: 'About Us', path: '/about' },
         ]}
       />
 
-      {/* 1. Full-Viewport Luxury Heritage Hero Section (No Outer Card Container) */}
-      <section className="relative w-full min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] flex items-center justify-center overflow-hidden bg-[#1A0307] text-gold-100 py-10 sm:py-14 lg:py-16 border-b-2 border-gold-500/30">
-        {/* Full-bleed Background Luxury Temple Jewellery Artwork */}
-        <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+      {/* 1. ABOUT SRI RAMAS JEWELLERY — HERO & OVERVIEW */}
+      <section className="relative overflow-hidden bg-[#1A0307] text-gold-100 py-14 sm:py-20 lg:py-24 border-b-2 border-[#C49A3A]/40">
+        {/* Background Hero Artwork */}
+        <div className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
           <img
-            src="/images/generated/heritage-hero-bg.jpg"
-            alt="Sri Ramas Jewellery Royal Heritage & Artistry"
-            className="w-full h-full object-cover object-center scale-[1.02]"
+            src="/images/about-hero-bg.jpg"
+            alt="Sri Ramas Jewellery Traditional Heritage"
+            className="w-full h-full object-cover object-right sm:object-center opacity-90"
           />
-          {/* Deep Burgundy & Royal Wine Contrast Vignette Scrim with softened opacity so background image is clearly visible */}
+          {/* Subtle readability scrim on the left while preserving temple jewellery on the right */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none"
+            className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(20, 2, 5, 0.45) 0%, rgba(36, 5, 11, 0.35) 50%, rgba(20, 2, 5, 0.65) 100%)',
+                'linear-gradient(90deg, rgba(22, 3, 7, 0.88) 0%, rgba(36, 5, 11, 0.72) 48%, rgba(22, 3, 7, 0.25) 100%)',
             }}
           />
-          {/* Subtle Radial Backing Scrim Centered on Hero Content */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#140205]/75 via-transparent to-[#140205]/40 pointer-events-none"
-          />
-          {/* Ambient Champagne Gold Glow in Top Center */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[48rem] h-[25rem] rounded-full bg-[#C49A3A]/20 blur-3xl"
+            className="absolute inset-0 bg-gradient-to-t from-[#1A0307]/80 via-transparent to-[#1A0307]/40"
           />
         </div>
 
-        {/* Hero Content (No Enclosing Card Container) */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          {/* Eyebrow Badge: 3rd Generation Legacy without logo or sparkle */}
-          <ScrollReveal variant="fade-up" immediate>
-            <div className="inline-flex items-center px-4 sm:px-6 py-1.5 sm:py-2 rounded-full bg-burgundy-950/80 border border-gold-400/50 shadow-luxury-gold backdrop-blur-md">
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#FCE7B2]">
-                NOW LED BY 3RD GENERATION &bull; ESTABLISHED IN 1987
-              </span>
-            </div>
-          </ScrollReveal>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl text-center lg:text-left mx-auto lg:mx-0 space-y-6">
+            <ScrollReveal variant="fade-up" immediate>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/45 text-[#FCE7B2] text-xs font-bold uppercase tracking-widest backdrop-blur-xs">
+                <Award className="w-3.5 h-3.5 text-gold-400" />
+                <span>Trusted Since 1987 • Thanjavur</span>
+              </div>
+            </ScrollReveal>
 
-          {/* Main Heading in Luxury Serif */}
-          <ScrollReveal variant="fade-up" delay={80}>
-            <h1
-              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FCE7B2] leading-tight tracking-wide"
-              style={{
-                textShadow:
-                  '0 4px 20px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85)',
-              }}
-            >
-              A LEGACY OF ROYAL PURITY &amp; ARTISTRY
-            </h1>
-          </ScrollReveal>
-
-          {/* Supporting Description */}
-          <ScrollReveal variant="fade-up" delay={120}>
-            <p
-              className="text-sm sm:text-base lg:text-lg text-gold-100/90 font-light leading-relaxed max-w-2xl mx-auto"
-              style={{
-                textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
-              }}
-            >
-              For over 39 years, Sri Ramas Jewellery has served as the custodian of auspicious family celebrations, weddings and milestone heirlooms.
-            </p>
-          </ScrollReveal>
-
-          {/* Primary CTA Button */}
-          <ScrollReveal variant="fade-up" delay={160}>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/products"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-brand-gold-gradient text-burgundy-950 text-xs sm:text-sm font-extrabold uppercase tracking-widest shadow-luxury-gold hover:opacity-95 hover:scale-[1.02] transition-all duration-300 border border-gold-300"
+            <ScrollReveal variant="fade-up" delay={60}>
+              <h1
+                className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FCE7B2] tracking-wide leading-tight"
+                style={{
+                  textShadow: '0 4px 18px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8)',
+                }}
               >
-                <span>EXPLORE OUR COLLECTIONS</span>
-                <ArrowRight className="w-4 h-4 text-burgundy-950" />
-              </Link>
-            </div>
-          </ScrollReveal>
+                About Sri Ramas Jewellery
+              </h1>
+            </ScrollReveal>
+
+            <ScrollReveal variant="fade-up" delay={100}>
+              <p
+                className="text-sm sm:text-base lg:text-lg text-gold-100/95 leading-relaxed font-light"
+                style={{
+                  textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
+                }}
+              >
+                Since 1987, Sri Ramas Jewellery has been a trusted family jeweller in Thanjavur. Built on purity in gold, honesty in pricing, and personal care, we craft and curate timeless jewellery for weddings, festivals, and everyday moments.
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal variant="fade-up" delay={140}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
+                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+                    Since 1987
+                  </span>
+                  <span className="text-xs text-gold-200/90">Serving Families With Trust</span>
+                </div>
+                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
+                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+                    BIS 916
+                  </span>
+                  <span className="text-xs text-gold-200/90">100% Certified Hallmarked Gold</span>
+                </div>
+                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
+                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+                    Thanjavur
+                  </span>
+                  <span className="text-xs text-gold-200/90">South East Rampart Showroom</span>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
         </div>
       </section>
 
-      {/* Main Heritage Page Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10 lg:space-y-12">
-        {/* Story Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          <ScrollReveal variant="slide-left" distance={18} className="space-y-5">
-            <AnimatedHeading
-              align="left"
-              kicker="Our Heritage Story"
-              title="Crafting Sacred Heirlooms Since 1987"
-              as="h2"
-              showRule
-              titleClassName="sm:text-4xl text-burgundy-950 font-extrabold"
-            />
-            <div className="text-sm sm:text-base text-stone-700 leading-relaxed space-y-4 font-normal">
-              <p>
-                Founded in 1987 with a steadfast commitment to moral integrity, Sri Ramas Jewellery began as an artisan goldsmith atelier dedicated to honoring ancient South Indian jewellery crafting traditions.
-              </p>
-              <p>
-                Every piece created under our hallmark is an ode to timeless temple architecture, divine motifs, and bridal grandeur. We combine hand-beaten gold techniques with modern microscopic diamond setting to bring you jewellery that endures for generations.
-              </p>
-              <p>
-                Today, Sri Ramas Jewellery stands proud as a symbol of unimpeachable trust, offering 100% BIS Hallmarked 916 gold, certified natural diamonds, and pure silver articles.
-              </p>
-            </div>
+      {/* Founder Story & Cultural Roots */}
+      <FounderLegacySection />
 
-            {/* Filigree Line Divider */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 240 12"
-              className="w-48 h-3 text-gold-600/80"
-              fill="none"
-            >
-              <path
-                d="M2 6 H98 L110 2 L120 10 L130 2 L142 6 H238"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            {/* Heritage Metric Counters with fast running animation on scroll */}
-            <StaggerReveal
-              variant="scale"
-              staggerMs={80}
-              className="pt-4 grid grid-cols-3 gap-4 border-t border-gold-300/60"
-            >
-              <div>
-                <AnimatedCounter end={39} suffix="+" durationMs={900} />
-                <span className="text-xs text-stone-600 font-medium">Years of Heritage</span>
-              </div>
-              <div>
-                <AnimatedCounter end={100} suffix="%" durationMs={1000} />
-                <span className="text-xs text-stone-600 font-medium">BIS 916 HUID Hallmarked</span>
-              </div>
-              <div>
-                <AnimatedCounter end={50000} suffix="+" formatThousands durationMs={1100} />
-                <span className="text-xs text-stone-600 font-medium">Happy Families</span>
-              </div>
-            </StaggerReveal>
-          </ScrollReveal>
-
-          <ScrollReveal variant="slide-right" distance={18} delay={100} className="relative">
-            <div className="group relative -mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden aspect-[16/10] sm:aspect-[4/3] border-y sm:border-2 border-gold-400/50 shadow-none sm:shadow-luxury-gold bg-burgundy-950">
-              <img
-                src="/images/generated/heritage-hero-bg.jpg"
-                alt="Sri Ramas Authentic Heritage Craftsmanship"
-                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy-950/90 via-burgundy-950/30 to-transparent flex items-end p-5 sm:p-8">
-                <p className="text-xs sm:text-sm font-serif text-[#FCE7B2] italic leading-relaxed">
-                  "Purity in gold is not just a standard—it is our sacred family promise passed down through generations."
-                </p>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-
-        {/* Founder & Legacy Tribute Section */}
-        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
-          <FounderLegacySection />
-        </div>
-
-        {/* BIS 100% Certified Trust Section */}
-        <div className="-mx-4 sm:-mx-6 lg:-mx-8">
-          <BisTrustSection />
-        </div>
-
-        {/* Pillars of Trust */}
+      {/* 2. OUR JOURNEY */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
         <ScrollReveal variant="fade-up">
-          <div className="bg-white rounded-3xl border-2 border-gold-400/40 p-6 sm:p-8 lg:p-10 shadow-luxury space-y-6 sm:space-y-8">
-            <AnimatedHeading
-              align="center"
-              kicker="The Sri Ramas Guarantee"
-              title="Our Four Pillars of Distinction"
-              as="h2"
-              showRule
-              titleClassName="text-burgundy-950 font-extrabold"
-            />
-
-            <StaggerReveal
-              staggerMs={70}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-            >
-              <div className="group p-6 rounded-2xl bg-[#FCFAF6] border border-gold-300/80 space-y-3 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:border-gold-500 hover:shadow-luxury">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-200 to-gold-300 text-burgundy-950 flex items-center justify-center mx-auto transition-transform duration-300 ease-out group-hover:scale-105 shadow-sm">
-                  <ShieldCheck className="w-6 h-6 text-burgundy-900" />
-                </div>
-                <h3 className="font-serif font-bold text-base text-burgundy-950">
-                  100% BIS HUID
-                </h3>
-                <p className="text-xs text-stone-600 font-normal leading-relaxed">
-                  Complete traceability with government-certified laser engraved 6-character HUID on every gold ornament.
-                </p>
-              </div>
-
-              <div className="group p-6 rounded-2xl bg-[#FCFAF6] border border-gold-300/80 space-y-3 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:border-gold-500 hover:shadow-luxury">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-200 to-gold-300 text-burgundy-950 flex items-center justify-center mx-auto transition-transform duration-300 ease-out group-hover:scale-105 shadow-sm">
-                  <Gem className="w-6 h-6 text-burgundy-900" />
-                </div>
-                <h3 className="font-serif font-bold text-base text-burgundy-950">
-                  Certified Diamonds
-                </h3>
-                <p className="text-xs text-stone-600 font-normal leading-relaxed">
-                  Independently certified by IGI and SGL laboratories with detailed 4Cs cut, clarity, color, and carat grading.
-                </p>
-              </div>
-
-              <div className="group p-6 rounded-2xl bg-[#FCFAF6] border border-gold-300/80 space-y-3 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:border-gold-500 hover:shadow-luxury">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-200 to-gold-300 text-burgundy-950 flex items-center justify-center mx-auto transition-transform duration-300 ease-out group-hover:scale-105 shadow-sm">
-                  <Award className="w-6 h-6 text-burgundy-900" />
-                </div>
-                <h3 className="font-serif font-bold text-base text-burgundy-950">
-                  Master Craftsmanship
-                </h3>
-                <p className="text-xs text-stone-600 font-normal leading-relaxed">
-                  Created by generational hereditary karigars renowned for intricate temple, antique, and bridal works.
-                </p>
-              </div>
-
-              <div className="group p-6 rounded-2xl bg-[#FCFAF6] border border-gold-300/80 space-y-3 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:border-gold-500 hover:shadow-luxury">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-200 to-gold-300 text-burgundy-950 flex items-center justify-center mx-auto transition-transform duration-300 ease-out group-hover:scale-105 shadow-sm">
-                  <Users className="w-6 h-6 text-burgundy-900" />
-                </div>
-                <h3 className="font-serif font-bold text-base text-burgundy-950">
-                  Showroom Hospitality
-                </h3>
-                <p className="text-xs text-stone-600 font-normal leading-relaxed">
-                  Personalized consultations in private bridal lounges with zero pressure and complete transparent weighing.
-                </p>
-              </div>
-            </StaggerReveal>
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#8C6018]">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Milestones Since 1987</span>
+            </span>
+            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#380711]">
+              Our Journey
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base text-stone-600 leading-relaxed">
+              Every step of our growth has been shaped by the trust of our customers and our dedication to fair, dependable jewellery craft.
+            </p>
           </div>
         </ScrollReveal>
 
-        {/* Showroom Bridal Appointment CTA */}
-        <ScrollReveal variant="scale">
-          <div className="bg-brand-maroon-gradient rounded-3xl p-6 sm:p-8 lg:p-10 text-gold-100 flex flex-col sm:flex-row items-center justify-between gap-6 border-2 border-gold-500/40 shadow-luxury">
-            <div className="space-y-2 text-center sm:text-left max-w-xl">
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#FCE7B2]">
-                Experience Our Bridal Lounge
+        <StaggerReveal staggerMs={80} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {JOURNEY_MILESTONES.map((step, index) => (
+            <div
+              key={step.year}
+              className="bg-white rounded-2xl border border-[#E5D2B8] p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-3 hover:border-[#C49A3A] transition-colors"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#380711] text-[#FCE7B2] text-xs font-bold tracking-wide">
+                  {index + 1}. {step.year}
+                </span>
+                <h3 className="font-serif text-lg font-bold text-[#380711]">
+                  {step.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  {step.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </StaggerReveal>
+      </section>
+
+      {/* 3. OUR VALUES */}
+      <section className="bg-white border-y border-[#E5D2B8] py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <ScrollReveal variant="fade-up">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#8C6018]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>What We Stand For</span>
+              </span>
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#380711]">
+                Our Values
               </h2>
-              <p className="text-xs sm:text-sm text-gold-200/90 font-light leading-relaxed">
-                Schedule a dedicated bridal appointment with our chief jewellery stylist at our showroom for personalized bridal consultation.
+              <p className="text-xs sm:text-sm md:text-base text-stone-600 leading-relaxed">
+                Three simple principles guide everything we design, display, and deliver at our showroom.
               </p>
             </div>
-            <AnimatedCTA
-              variant="gold"
-              href={buildWhatsAppUrl({ type: 'SHOWROOM' })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto text-center justify-center px-6 sm:px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider shadow-luxury-gold whitespace-normal leading-snug break-words max-w-full"
+          </ScrollReveal>
+
+          <StaggerReveal staggerMs={90} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CORE_VALUES.map((val) => {
+              const Icon = val.icon;
+              return (
+                <div
+                  key={val.title}
+                  className="rounded-2xl border border-[#E5D2B8] bg-[#FFFDF8] p-6 sm:p-7 space-y-3 shadow-xs hover:shadow-md transition-all"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#380711] text-[#FCE7B2] flex items-center justify-center shadow-sm">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-xl font-bold text-[#380711]">
+                    {val.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    {val.description}
+                  </p>
+                </div>
+              );
+            })}
+          </StaggerReveal>
+        </div>
+      </section>
+
+      {/* 4. OUR COMMITMENT & BIS CERTIFICATION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-6 space-y-4">
+        <ScrollReveal variant="fade-up">
+          <div className="bg-gradient-to-br from-[#2B040A] via-[#3E0610] to-[#1D0206] text-gold-100 rounded-3xl border border-[#C49A3A]/50 p-6 sm:p-10 shadow-luxury grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-8 space-y-3">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-gold-300">
+                Our Promise to Every Customer
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#FCE7B2]">
+                Our Commitment
+              </h2>
+              <p className="text-xs sm:text-sm md:text-base text-gold-100/90 leading-relaxed">
+                Buying gold, silver, or diamonds is an important milestone for every family. We are committed to giving you clear product details—accurate gross weight, net weight, purity hallmarking, and transparent wastage terms—along with friendly showroom support before and long after your purchase.
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <div className="rounded-xl bg-white/5 border border-gold-400/30 p-3.5 text-xs text-gold-100 flex items-center gap-2.5">
+                <MapPin className="w-4 h-4 text-gold-400 shrink-0" />
+                <span>18/995, South East Rampart, Thanjavur – 613001</span>
+              </div>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#F4D98C] to-[#CAA034] text-[#380711] font-bold text-xs uppercase tracking-wider shadow-md hover:brightness-105 transition-all"
+              >
+                <span>Visit or Contact Showroom</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </ScrollReveal>
+      </section>
+
+      <BisTrustSection />
+
+      {/* 5. WHY CHOOSE SRI RAMAS JEWELLERY? */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+        <ScrollReveal variant="fade-up">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#380711]">
+              Why Choose Sri Ramas Jewellery?
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base text-stone-600 leading-relaxed">
+              Generations of customers trust us for honest craftsmanship, transparent rates, and caring service.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        <StaggerReveal staggerMs={65} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {WHY_CHOOSE_POINTS.map((item) => (
+            <div
+              key={item.title}
+              className="bg-white rounded-2xl border border-[#E5D2B8] p-5 space-y-2 shadow-2xs hover:border-[#C49A3A] transition-colors"
             >
-              Book Bridal Appointment on WhatsApp
+              <div className="flex items-center gap-2.5 text-[#380711]">
+                <CheckCircle2 className="w-5 h-5 text-[#8C6018] shrink-0" />
+                <h3 className="font-serif font-bold text-base sm:text-lg">{item.title}</h3>
+              </div>
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed pl-7.5">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </StaggerReveal>
+
+        {/* Subtle Mobile App Promotion */}
+        <div className="pt-4">
+          <AppPromotionSection variant="subtle" />
+        </div>
+
+        {/* Clean Showroom & Collections CTA */}
+        <ScrollReveal variant="fade-up">
+          <div className="text-center pt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <AnimatedCTA
+              to="/products"
+              variant="gold"
+              className="px-7 py-3 rounded-full text-xs sm:text-sm uppercase tracking-wider"
+            >
+              <span>Explore Our Collections</span>
+            </AnimatedCTA>
+            <AnimatedCTA
+              to="/schemes"
+              variant="outline"
+              className="px-7 py-3 rounded-full text-xs sm:text-sm uppercase tracking-wider"
+            >
+              <span>View Savings Schemes</span>
             </AnimatedCTA>
           </div>
         </ScrollReveal>
-      </div>
+      </section>
     </div>
   );
 };

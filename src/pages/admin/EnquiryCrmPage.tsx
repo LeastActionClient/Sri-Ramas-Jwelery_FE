@@ -120,8 +120,8 @@ export const EnquiryCrmPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col lg:flex-row gap-3">
+        <div className="relative flex-1 min-w-0">
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
           <input
             type="text"
@@ -132,7 +132,7 @@ export const EnquiryCrmPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

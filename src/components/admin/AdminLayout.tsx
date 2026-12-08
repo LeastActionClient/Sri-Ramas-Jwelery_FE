@@ -203,11 +203,11 @@ export const AdminLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-stone-100 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-stone-100 flex flex-col lg:flex-row w-full max-w-full overflow-x-clip">
       <SEO noindex title="Administrative Portal" description="Private management dashboard for Sri Ramas Jewellery." />
 
-      {/* Sidebar (Desktop Sticky Full Viewport Height) */}
-      <aside className="hidden md:flex flex-col w-64 md:sticky md:top-0 md:h-screen bg-burgundy-950 text-gold-100 border-r border-gold-800/40 shrink-0 select-none overflow-hidden">
+      {/* Sidebar (Desktop Sticky Full Viewport Height on lg+ / 1024px+) */}
+      <aside className="hidden lg:flex flex-col lg:w-56 xl:w-64 lg:sticky lg:top-0 lg:h-screen bg-burgundy-950 text-gold-100 border-r border-gold-800/40 shrink-0 select-none overflow-hidden">
         {/* Brand Header */}
         <div className="shrink-0 p-4 border-b border-gold-800/50 flex items-center gap-3">
           <div className="w-10 h-10 rounded-full border border-gold-400 overflow-hidden p-0.5 bg-burgundy-900 shrink-0">
@@ -237,11 +237,11 @@ export const AdminLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="h-14 sm:h-16 bg-white border-b border-stone-200 px-2.5 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <header className="h-14 sm:h-16 bg-white border-b border-stone-200 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-gold-400 shrink-0"
+              className="lg:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-gold-400 shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
@@ -250,9 +250,9 @@ export const AdminLayout: React.FC = () => {
               <img
                 src="/logo.jpg"
                 alt="Logo"
-                className="w-6 h-6 rounded-full shrink-0 md:hidden border border-gold-400"
+                className="w-6 h-6 rounded-full shrink-0 lg:hidden border border-gold-400"
               />
-              <span className="font-serif font-bold text-xs sm:text-base text-burgundy-950 truncate">
+              <span className="font-serif font-bold text-xs sm:text-sm xl:text-base text-burgundy-950 truncate">
                 <span className="hidden sm:inline">Sri Ramas Administrative Suite</span>
                 <span className="sm:hidden">SRJ Admin</span>
               </span>
@@ -260,17 +260,17 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           {/* Right Header Status Bar */}
-          <div className="flex items-center gap-1.5 sm:gap-3 text-xs shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
             {rates && (
-              <div className="hidden sm:flex items-center gap-2 bg-gold-50 border border-gold-300 px-3 py-1 rounded-full text-burgundy-900 font-medium">
-                <TrendingUp className="w-3.5 h-3.5 text-gold-700" />
+              <div className="hidden md:flex items-center gap-1.5 bg-gold-50 border border-gold-300 px-2.5 py-1 rounded-full text-burgundy-900 font-medium whitespace-nowrap">
+                <TrendingUp className="w-3.5 h-3.5 text-gold-700 shrink-0" />
                 <span>22K Gold: {formatPaiseToInr(rates.gold['22K'])}/g</span>
               </div>
             )}
 
             <Link
               to="/"
-              className="hidden lg:flex items-center gap-1 text-stone-600 hover:text-burgundy-900 font-medium"
+              className="hidden xl:flex items-center gap-1 text-stone-600 hover:text-burgundy-900 font-medium whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Public Website</span>
@@ -278,7 +278,7 @@ export const AdminLayout: React.FC = () => {
 
             <button
               onClick={() => setChangePasswordOpen(true)}
-              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-gold-300 bg-gold-50/50 text-burgundy-900 hover:bg-gold-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-gold-300 bg-gold-50/50 text-burgundy-900 hover:bg-gold-100 font-medium transition-colors whitespace-nowrap"
               title="Change Administrative Password"
             >
               <Key className="w-4 h-4 text-gold-700 shrink-0" />
@@ -287,7 +287,7 @@ export const AdminLayout: React.FC = () => {
 
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium transition-colors"
+              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium transition-colors whitespace-nowrap"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4 text-stone-500 shrink-0" />
@@ -296,10 +296,10 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Mobile Sidebar Drawer */}
+        {/* Mobile & Tablet Sidebar Drawer */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-50 flex md:hidden bg-charcoal-950/70 backdrop-blur-sm animate-fade-in"
+            className="fixed inset-0 z-50 flex lg:hidden bg-charcoal-950/70 backdrop-blur-sm animate-fade-in"
             onClick={(e) => {
               if (e.target === e.currentTarget) setSidebarOpen(false);
             }}
@@ -499,7 +499,7 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {/* Page Outlet */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 xl:p-8 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

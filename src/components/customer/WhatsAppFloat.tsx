@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Share2, X } from 'lucide-react';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
 
 export const WhatsAppFloat: React.FC = () => {
   const { buildWhatsAppUrl } = useStoreWhatsApp();
+  const [socialsOpen, setSocialsOpen] = useState(false);
   const whatsappUrl = buildWhatsAppUrl({
     type: 'GENERAL',
   });
@@ -59,32 +61,49 @@ export const WhatsAppFloat: React.FC = () => {
   return (
     <aside
       aria-label="Quick Connect Social & WhatsApp Actions"
-      className="fixed bottom-5 sm:bottom-7 right-3.5 sm:right-6 z-40 flex flex-col items-center gap-2 sm:gap-2.5 select-none"
+      className="fixed bottom-3.5 sm:bottom-5 right-3 sm:right-4 lg:right-5 z-40 flex flex-col items-center gap-2 select-none"
+      onMouseLeave={() => setSocialsOpen(false)}
     >
-      {/* Social Media Floating Badges: Vertically stacked above WhatsApp */}
-      {floatingSocials.map((social) => (
-        <div key={social.name} className="relative group/item flex items-center justify-center">
-          <span
-            className="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 text-xs font-serif font-medium tracking-wide text-[#FAF7F0] bg-[#1A0307]/95 border border-[#C49A3A]/60 rounded-md shadow-xl whitespace-nowrap opacity-0 group-hover/item:opacity-100 transition-opacity duration-200 hidden sm:block"
-            role="tooltip"
-          >
-            {social.title}
-          </span>
-          <a
-            href={social.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={social.ariaLabel}
-            title={social.title}
-            className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-gold-300/80 hover:border-gold-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 ${social.bgClass}`}
-          >
-            {social.icon}
-          </a>
+      {/* Expandable Social Media Floating Badges: Compact on rest so they never overlap page cards */}
+      {socialsOpen && (
+        <div className="flex flex-col items-center gap-1.5 sm:gap-2 animate-fade-in">
+          {floatingSocials.map((social) => (
+            <div key={social.name} className="relative group/item flex items-center justify-center">
+              <span
+                className="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 text-xs font-serif font-medium tracking-wide text-[#FAF7F0] bg-[#1A0307]/95 border border-[#C49A3A]/60 rounded-md shadow-xl whitespace-nowrap opacity-0 group-hover/item:opacity-100 transition-opacity duration-200 hidden sm:block"
+                role="tooltip"
+              >
+                {social.title}
+              </span>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.ariaLabel}
+                title={social.title}
+                className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-gold-300/80 hover:border-gold-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 active:scale-95 ${social.bgClass}`}
+              >
+                {social.icon}
+              </a>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
 
-      {/* Main WhatsApp Floating Button: Anchored at the bottom of the vertical stack */}
-      <div className="relative group/item flex items-center justify-center mt-0.5">
+      {/* Social Media Toggle Button */}
+      <button
+        type="button"
+        onClick={() => setSocialsOpen((prev) => !prev)}
+        aria-expanded={socialsOpen}
+        aria-label={socialsOpen ? 'Close social media links' : 'Open social media links'}
+        title={socialsOpen ? 'Close social links' : 'Follow Sri Ramas Jewellery'}
+        className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-burgundy-950/95 hover:bg-burgundy-900 text-gold-300 border-2 border-gold-400/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-sm"
+      >
+        {socialsOpen ? <X className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+      </button>
+
+      {/* Main WhatsApp Floating Button: Anchored at the bottom */}
+      <div className="relative group/item flex items-center justify-center">
         <span
           className="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 text-xs font-serif font-medium tracking-wide text-[#FAF7F0] bg-[#1A0307]/95 border border-[#C49A3A]/60 rounded-md shadow-xl whitespace-nowrap opacity-0 group-hover/item:opacity-100 transition-opacity duration-200 hidden sm:block"
           role="tooltip"
@@ -97,7 +116,7 @@ export const WhatsAppFloat: React.FC = () => {
           rel="noopener noreferrer"
           aria-label="Chat with Sri Ramas Jewellery showroom on WhatsApp"
           title="Chat on WhatsApp"
-          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-full shadow-2xl border-2 border-gold-300 transition-all duration-300 hover:scale-110 active:scale-95"
+          className="group relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 bg-[#25D366] hover:bg-[#20ba59] text-white rounded-full shadow-2xl border-2 border-gold-300 transition-all duration-300 hover:scale-110 active:scale-95"
         >
           {/* Live pulsing online indicator */}
           <span className="absolute -top-1 -right-1 flex h-3 w-3">

@@ -97,8 +97,14 @@ export const SchemesManagementPage: React.FC = () => {
       bannerImagePublicId: scheme.bannerImagePublicId || '',
       name: scheme.name || '',
       description: scheme.description || scheme.fullDescription || scheme.shortDescription || '',
-      buttonName: scheme.buttonName || scheme.ctaText || 'Enquire Now',
-      navigationDestination: scheme.navigationDestination || '/contact',
+      buttonName:
+        scheme.buttonName !== undefined
+          ? scheme.buttonName
+          : (scheme.ctaText !== undefined ? scheme.ctaText : 'Enquire Now'),
+      navigationDestination:
+        scheme.navigationDestination !== undefined
+          ? scheme.navigationDestination
+          : '/contact',
       tenureMonths:
         typeof scheme.tenureMonths === 'number' && scheme.tenureMonths > 0
           ? String(scheme.tenureMonths)
@@ -129,8 +135,8 @@ export const SchemesManagementPage: React.FC = () => {
       shortDescription: form.description.trim(),
       fullDescription: form.description.trim(),
       buttonName: form.buttonName.trim(),
-      ctaText: form.buttonName.trim() || 'Enquire Now',
-      navigationDestination: form.navigationDestination.trim() || '/contact',
+      ctaText: form.buttonName.trim(),
+      navigationDestination: form.navigationDestination.trim(),
       tenureMonths: Number.isFinite(tenureNum) && tenureNum > 0 ? tenureNum : undefined,
       minMonthlyAmountPaise:
         Number.isFinite(priceNum) && priceNum > 0 ? rupeesToPaise(priceNum) : undefined,
@@ -181,10 +187,12 @@ export const SchemesManagementPage: React.FC = () => {
         shortDescription: form.description.trim(),
         fullDescription: form.description.trim(),
         buttonName: form.buttonName.trim(),
-        ctaText: form.buttonName.trim() || 'Enquire Now',
-        navigationDestination: form.navigationDestination.trim() || '/contact',
-        tenureMonths: parsedTenure,
-        minMonthlyAmountPaise: parsedPrice ? rupeesToPaise(parsedPrice) : undefined,
+        ctaText: form.buttonName.trim(),
+        navigationDestination: form.navigationDestination.trim(),
+        tenureMonths: parsedTenure ?? (editingScheme ? null : undefined),
+        minMonthlyAmountPaise: parsedPrice
+          ? rupeesToPaise(parsedPrice)
+          : (editingScheme ? null : undefined),
         bannerImageUrl: form.bannerImageUrl.trim() || undefined,
         bannerImagePublicId: form.bannerImagePublicId.trim() || undefined,
         benefits,
