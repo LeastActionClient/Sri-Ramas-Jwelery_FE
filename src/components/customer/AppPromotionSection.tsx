@@ -335,8 +335,8 @@ export const AppPromotionSection: React.FC<AppPromotionSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Luxury Mobile App Visual Preview (hidden on mobile view) */}
-          <div className="lg:col-span-5 hidden md:flex justify-center lg:justify-end">
+          {/* Right Luxury Mobile App Visual Preview (hidden on mobile and tablet views; shown on lg+ desktop) */}
+          <div className="lg:col-span-5 hidden lg:flex justify-center lg:justify-end">
             <div className="w-full max-w-[270px] rounded-[2rem] border-2 border-[#C49A3A]/70 bg-gradient-to-b from-[#170306] via-[#2A050D] to-[#140205] p-4 shadow-2xl space-y-3.5">
               <div className="flex items-center justify-between border-b border-[#C49A3A]/25 pb-2.5">
                 <div className="flex items-center gap-2.5">
