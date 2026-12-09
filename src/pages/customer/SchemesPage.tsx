@@ -137,7 +137,7 @@ export const SchemesPage: React.FC = () => {
 
             {/* Main Heading */}
             <h1
-              className="font-serif text-3xl sm:text-5xl lg:text-[54px] font-bold text-white tracking-wide leading-[1.1] uppercase drop-shadow-xl mt-1.5"
+              className="font-serif text-[clamp(1.55rem,6.5vw,3.375rem)] font-bold text-white tracking-wide leading-[1.1] uppercase drop-shadow-xl mt-1.5"
               style={{
                 textShadow: '0 4px 20px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85)',
               }}
@@ -207,7 +207,7 @@ export const SchemesPage: React.FC = () => {
       </div>
 
       {/* 2. Main Schemes Section */}
-      <section className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-10 pb-8 sm:pb-12">
+      <section className="relative max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-8 md:pt-10 pb-8 sm:pb-12">
         {/* Section Heading & Decorative Separator */}
         <div className="text-center space-y-1.5 mb-6 sm:mb-8">
           <ScrollReveal variant="fade-up">
@@ -227,11 +227,11 @@ export const SchemesPage: React.FC = () => {
 
         {/* Dynamic Schemes List: Expanded width & Uniform same-size layout with side scroll animations */}
         {isLoading ? (
-          <div className="flex flex-col space-y-8 sm:space-y-10 w-full max-w-[1360px] mx-auto">
+          <div className="flex flex-col space-y-8 sm:space-y-10 w-full max-w-[1360px] mx-auto px-1">
             {[1, 2, 3, 4].map((idx) => (
               <div
                 key={idx}
-                className="h-[320px] sm:h-[350px] rounded-3xl bg-[#FAF3E5] border border-[#E5D2B8] animate-pulse"
+                className="h-[460px] md:h-[380px] lg:h-[440px] rounded-2xl sm:rounded-3xl bg-[#FAF3E5] border border-[#E5D2B8] animate-pulse"
               />
             ))}
           </div>
@@ -262,7 +262,7 @@ export const SchemesPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col space-y-8 sm:space-y-10 w-full max-w-[1360px] mx-auto overflow-hidden px-1">
+          <div className="flex flex-col space-y-8 sm:space-y-10 w-full max-w-[1360px] mx-auto overflow-x-clip px-1 py-1">
             {displaySchemes.map((scheme, idx) => {
               const isReversed = idx % 2 === 1;
               const sideVariant = isReversed ? 'slide-left' : 'slide-right';

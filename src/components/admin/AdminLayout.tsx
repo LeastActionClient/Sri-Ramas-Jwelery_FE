@@ -48,6 +48,15 @@ export const AdminLayout: React.FC = () => {
   }, [isAuthenticated, isLoading, navigate]);
 
   React.useEffect(() => {
+    if (!sidebarOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [sidebarOpen]);
+
+  React.useEffect(() => {
     if (!changePasswordOpen && !sidebarOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -81,7 +90,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Bullion Rates', path: '/admin/rates', icon: TrendingUp },
     { label: 'Enquiry CRM', path: '/admin/enquiries', icon: MessageSquareText },
     { label: 'Savings Schemes', path: '/admin/schemes', icon: Award },
-    { label: 'Banners & Digi CMS', path: '/admin/banners', icon: Images },
+    { label: 'Banners', path: '/admin/banners', icon: Images },
   ];
 
   const handleLogout = async () => {
@@ -237,22 +246,23 @@ export const AdminLayout: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="h-14 sm:h-16 bg-white border-b border-stone-200 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <header className="h-14 sm:h-16 bg-white border-b border-stone-200 px-2.5 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-stone-700 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-gold-400 shrink-0"
+              className="lg:hidden min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 active:bg-stone-200 focus:outline-none focus:ring-2 focus:ring-gold-400 shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <img
                 src="/logo.jpg"
                 alt="Logo"
-                className="w-6 h-6 rounded-full shrink-0 lg:hidden border border-gold-400"
+                className="w-7 h-7 rounded-full shrink-0 lg:hidden border border-gold-400 object-cover"
               />
-              <span className="font-serif font-bold text-xs sm:text-sm xl:text-base text-burgundy-950 truncate">
+              <span className="font-serif font-bold text-sm sm:text-base text-burgundy-950 truncate">
                 <span className="hidden sm:inline">Sri Ramas Administrative Suite</span>
                 <span className="sm:hidden">SRJ Admin</span>
               </span>
@@ -277,20 +287,24 @@ export const AdminLayout: React.FC = () => {
             </Link>
 
             <button
+              type="button"
               onClick={() => setChangePasswordOpen(true)}
-              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-gold-300 bg-gold-50/50 text-burgundy-900 hover:bg-gold-100 font-medium transition-colors whitespace-nowrap"
+              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center gap-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-gold-300 bg-gold-50/70 text-burgundy-900 hover:bg-gold-100 font-medium transition-colors whitespace-nowrap"
               title="Change Administrative Password"
+              aria-label="Change Administrative Password"
             >
               <Key className="w-4 h-4 text-gold-700 shrink-0" />
               <span className="hidden sm:inline">Change Password</span>
             </button>
 
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium transition-colors whitespace-nowrap"
+              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center gap-1.5 sm:px-3 sm:py-1.5 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50 font-medium transition-colors whitespace-nowrap"
               title="Sign Out"
+              aria-label="Sign Out"
             >
-              <LogOut className="w-4 h-4 text-stone-500 shrink-0" />
+              <LogOut className="w-4 h-4 text-stone-600 shrink-0" />
               <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
@@ -334,8 +348,8 @@ export const AdminLayout: React.FC = () => {
 
         {/* Security Alert Banner for Required Password Rotation */}
         {user?.requiresPasswordChange && (
-          <div className="bg-amber-500 text-burgundy-950 px-4 py-3 flex items-center justify-between text-xs font-semibold shadow-inner border-b border-amber-600/40">
-            <div className="flex items-center gap-2">
+          <div className="bg-amber-500 text-burgundy-950 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold shadow-inner border-b border-amber-600/40">
+            <div className="flex items-center gap-2 min-w-0">
               <AlertTriangle className="w-4 h-4 shrink-0 text-burgundy-900" />
               <span>
                 SECURITY NOTICE: You are using temporary or system-generated credentials. Please update your administrative password immediately to secure your account.
@@ -343,7 +357,7 @@ export const AdminLayout: React.FC = () => {
             </div>
             <button
               onClick={() => setChangePasswordOpen(true)}
-              className="px-3 py-1 bg-burgundy-900 text-gold-100 rounded-md font-bold uppercase tracking-wider text-[11px] hover:bg-burgundy-950 transition-colors shrink-0 ml-4"
+              className="px-3 py-1.5 bg-burgundy-900 text-gold-100 rounded-md font-bold uppercase tracking-wider text-[11px] hover:bg-burgundy-950 transition-colors shrink-0"
             >
               Update Password
             </button>
@@ -354,7 +368,7 @@ export const AdminLayout: React.FC = () => {
         {changePasswordOpen && (
           <AdminModalPortal>
             <div
-              className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-charcoal-950/70 backdrop-blur-sm animate-fade-in"
+              className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-charcoal-950/70 backdrop-blur-sm animate-fade-in overflow-y-auto"
             role="dialog"
             aria-modal="true"
             onClick={(e) => {
@@ -365,7 +379,7 @@ export const AdminLayout: React.FC = () => {
               }
             }}
           >
-            <div className="bg-white rounded-2xl max-w-md w-full border border-gold-400/40 shadow-luxury overflow-hidden animate-modal-enter">
+            <div className="bg-white rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto border border-gold-400/40 shadow-luxury animate-modal-enter my-auto">
               <div className="p-6 bg-brand-maroon-gradient text-gold-100 border-b border-gold-600/30 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Key className="w-5 h-5 text-gold-400" />
@@ -499,7 +513,7 @@ export const AdminLayout: React.FC = () => {
         )}
 
         {/* Page Outlet */}
-        <main className="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 xl:p-8 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 min-w-0 px-3 py-4 sm:p-5 lg:p-6 xl:p-8 overflow-y-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

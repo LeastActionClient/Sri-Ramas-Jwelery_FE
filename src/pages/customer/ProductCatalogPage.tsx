@@ -798,7 +798,7 @@ export const ProductCatalogPage: React.FC = () => {
   }, [metalType, resolvedCategory]);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 space-y-6">
+    <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 pb-12 space-y-5 sm:space-y-6">
       <SEO
         title={dynamicSeo.title}
         description={dynamicSeo.description}
@@ -855,7 +855,7 @@ export const ProductCatalogPage: React.FC = () => {
           <button
             type="button"
             onClick={openMobileDrawer}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gold-600 bg-white text-burgundy-900 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-gold-50 active:scale-[0.98] shadow-xs"
+            className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gold-600 bg-white text-burgundy-900 text-xs sm:text-sm font-semibold transition-all duration-200 hover:bg-gold-50 active:scale-[0.98] shadow-xs"
           >
             <Filter className="w-4 h-4 text-gold-600" />
             <span>Filter Catalogue</span>
@@ -1562,6 +1562,7 @@ export const ProductCatalogPage: React.FC = () => {
             <StaggerReveal
               key={`${effectiveCategoryId}-${urlSubcategoryId}-${effectiveCategorySlug}-${metalType}-${purity}-${urlMinWeight}-${urlMaxWeight}-${page}-${urlSearch}`}
               staggerMs={55}
+              itemClassName="h-full"
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5 xl:gap-6"
             >
               {products.map((product) => (
@@ -1672,9 +1673,9 @@ export const ProductCatalogPage: React.FC = () => {
             </div>
 
             {/* Scrollable Filter Body */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-3.5 space-y-2.5 text-xs">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 text-xs">
               <div>
-                <label htmlFor="mobile-filter-search" className="block text-[10.5px] font-bold uppercase tracking-wider mb-0.5 text-stone-700">
+                <label htmlFor="mobile-filter-search" className="block text-[11px] font-bold uppercase tracking-wider mb-1 text-stone-700">
                   Keyword Search
                 </label>
                 <input
@@ -1683,14 +1684,14 @@ export const ProductCatalogPage: React.FC = () => {
                   value={mobileDraftSearch}
                   onChange={(e) => setMobileDraftSearch(e.target.value)}
                   placeholder="Name, SKU, description..."
-                  className="w-full h-8 px-2.5 text-xs border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white"
+                  className="w-full min-h-[40px] px-3 text-sm border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white"
                 />
               </div>
 
               {/* Main Category & Subcategory side-by-side to minimize vertical space */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
                 <div>
-                  <label htmlFor="mobile-filter-category" className="block text-[10.5px] font-bold uppercase tracking-wider mb-0.5 text-stone-700 truncate">
+                  <label htmlFor="mobile-filter-category" className="block text-[11px] font-bold uppercase tracking-wider mb-1 text-stone-700 truncate">
                     Category
                   </label>
                   <select
@@ -1700,7 +1701,7 @@ export const ProductCatalogPage: React.FC = () => {
                       setMobileDraftCategoryId(e.target.value);
                       setMobileDraftSubcategoryId('');
                     }}
-                    className="w-full h-8 px-2 text-xs border border-stone-300 rounded-lg bg-white outline-none focus:border-gold-500 font-medium truncate"
+                    className="w-full min-h-[40px] px-2.5 text-sm border border-stone-300 rounded-lg bg-white outline-none focus:border-gold-500 font-medium"
                   >
                     <option value="">All Categories</option>
                     {rootCategories.map((c) => (
@@ -1712,7 +1713,7 @@ export const ProductCatalogPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="mobile-filter-subcategory" className="block text-[10.5px] font-bold uppercase tracking-wider mb-0.5 text-stone-700 truncate">
+                  <label htmlFor="mobile-filter-subcategory" className="block text-[11px] font-bold uppercase tracking-wider mb-1 text-stone-700 truncate">
                     Subcategory
                   </label>
                   <select
@@ -1730,7 +1731,7 @@ export const ProductCatalogPage: React.FC = () => {
                       }
                     }}
                     disabled={Boolean(mobileDraftCategoryId && mobileCategorySubcategories.length === 0)}
-                    className="w-full h-8 px-2 text-xs border border-stone-300 bg-white rounded-lg outline-none focus:border-gold-500 font-medium truncate disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed"
+                    className="w-full min-h-[40px] px-2.5 text-sm border border-stone-300 bg-white rounded-lg outline-none focus:border-gold-500 font-medium disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed"
                   >
                     {mobileDraftCategoryId ? (
                       mobileCategorySubcategories.length > 0 ? (
@@ -2073,7 +2074,7 @@ export const ProductCatalogPage: React.FC = () => {
             </div>
 
             {/* Sticky Footer Action Buttons */}
-            <div className="p-2.5 sm:p-3 bg-white border-t border-stone-200 shrink-0 flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+            <div className="p-3 sm:p-3.5 bg-white border-t border-stone-200 shrink-0 flex items-center gap-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
               <button
                 type="button"
                 onClick={() => {
@@ -2092,7 +2093,7 @@ export const ProductCatalogPage: React.FC = () => {
                   setMobileDraftMinWeight('');
                   setMobileDraftMaxWeight('');
                 }}
-                className="w-1/3 py-2 border border-stone-300 rounded-xl text-xs font-bold text-stone-700 hover:bg-stone-50 active:scale-[0.98] transition-all"
+                className="w-1/3 min-h-[44px] py-2 border border-stone-300 rounded-xl text-xs font-bold text-stone-700 hover:bg-stone-50 active:scale-[0.98] transition-all"
               >
                 Clear All
               </button>
@@ -2100,7 +2101,7 @@ export const ProductCatalogPage: React.FC = () => {
                 type="button"
                 disabled={Boolean(mobileWeightError)}
                 onClick={handleApplyMobileDrawer}
-                className="flex-1 py-2 bg-brand-maroon-gradient text-gold-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98] transition-all"
+                className="flex-1 min-h-[44px] py-2 bg-brand-maroon-gradient text-gold-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.98] transition-all"
               >
                 Show Results
               </button>

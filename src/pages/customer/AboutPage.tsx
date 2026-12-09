@@ -9,40 +9,13 @@ import {
   CheckCircle2,
   MapPin,
   ArrowRight,
-  Clock,
 } from 'lucide-react';
 import { ScrollReveal, StaggerReveal, AnimatedCTA } from '@/components/motion';
 import { FounderLegacySection } from '@/components/customer/FounderLegacySection';
+import { OurJourneySection } from '@/components/customer/OurJourneySection';
 import { BisTrustSection } from '@/components/customer/BisTrustSection';
 import { AppPromotionSection } from '@/components/customer/AppPromotionSection';
 import { SEO } from '@/components/common/SEO';
-
-const JOURNEY_MILESTONES = [
-  {
-    year: '1987',
-    title: 'Started in Thanjavur',
-    description:
-      'Sri Ramas Jewellery began its journey in 1987 with a simple promise: honest jewellery, fair weights, and warm hospitality for every family.',
-  },
-  {
-    year: 'Trust Across Generations',
-    title: 'Growing with Families',
-    description:
-      'From weddings and baby naming ceremonies to festive gifting, parents, children, and grandchildren have returned to us for generations.',
-  },
-  {
-    year: 'BIS 916 Hallmark',
-    title: '100% Certified Quality',
-    description:
-      'Every gold ornament follows Government-approved BIS hallmarking standards, ensuring clear purity and peace of mind with every purchase.',
-  },
-  {
-    year: 'Today',
-    title: 'Traditional Trust, Modern Convenience',
-    description:
-      'Alongside our showroom in Thanjavur, customers can check daily live gold and silver rates, explore DigiGold, DigiSilver, and Savings Schemes online and on our mobile app.',
-  },
-];
 
 const CORE_VALUES = [
   {
@@ -106,7 +79,7 @@ export const AboutPage: React.FC = () => {
       />
 
       {/* 1. ABOUT SRI RAMAS JEWELLERY — HERO & OVERVIEW */}
-      <section className="relative overflow-hidden bg-[#1A0307] text-gold-100 py-14 sm:py-20 lg:py-24 border-b-2 border-[#C49A3A]/40">
+      <section className="relative overflow-hidden bg-[#1A0307] text-gold-100 py-8 sm:py-20 lg:py-24 border-b-2 border-[#C49A3A]/40">
         {/* Background Hero Artwork */}
         <div className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
           <img
@@ -120,18 +93,18 @@ export const AboutPage: React.FC = () => {
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(90deg, rgba(22, 3, 7, 0.88) 0%, rgba(36, 5, 11, 0.72) 48%, rgba(22, 3, 7, 0.25) 100%)',
+                'linear-gradient(90deg, rgba(22, 3, 7, 0.90) 0%, rgba(36, 5, 11, 0.76) 52%, rgba(22, 3, 7, 0.30) 100%)',
             }}
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#1A0307]/80 via-transparent to-[#1A0307]/40"
+            className="absolute inset-0 bg-gradient-to-t from-[#1A0307]/85 via-transparent to-[#1A0307]/45"
           />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl text-center lg:text-left mx-auto lg:mx-0 space-y-6">
-            <ScrollReveal variant="fade-up" immediate>
+          <div className="max-w-2xl text-center lg:text-left mx-auto lg:mx-0 space-y-3.5 sm:space-y-6">
+            <ScrollReveal variant="fade-up" immediate className="hidden sm:block">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/45 text-[#FCE7B2] text-xs font-bold uppercase tracking-widest backdrop-blur-xs">
                 <Award className="w-3.5 h-3.5 text-gold-400" />
                 <span>Trusted Since 1987 • Thanjavur</span>
@@ -140,7 +113,7 @@ export const AboutPage: React.FC = () => {
 
             <ScrollReveal variant="fade-up" delay={60}>
               <h1
-                className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#FCE7B2] tracking-wide leading-tight"
+                className="font-serif text-[clamp(1.65rem,6.5vw,3.75rem)] font-extrabold text-[#FCE7B2] tracking-wide leading-tight"
                 style={{
                   textShadow: '0 4px 18px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8)',
                 }}
@@ -151,34 +124,45 @@ export const AboutPage: React.FC = () => {
 
             <ScrollReveal variant="fade-up" delay={100}>
               <p
-                className="text-sm sm:text-base lg:text-lg text-gold-100/95 leading-relaxed font-light"
+                className="text-[14.5px] sm:text-base lg:text-lg text-gold-100/95 leading-relaxed font-normal sm:font-light"
                 style={{
                   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
                 }}
               >
-                Since 1987, Sri Ramas Jewellery has been a trusted family jeweller in Thanjavur. Built on purity in gold, honesty in pricing, and personal care, we craft and curate timeless jewellery for weddings, festivals, and everyday moments.
+                <span className="sm:hidden">
+                  Since 1987, Sri Ramas Jewellery has been a trusted family jeweller in Thanjavur, known for purity, honesty and timeless craftsmanship.
+                </span>
+                <span className="hidden sm:inline">
+                  Since 1987, Sri Ramas Jewellery has been a trusted family jeweller in Thanjavur. Built on purity in gold, honesty in pricing, and personal care, we craft and curate timeless jewellery for weddings, festivals, and everyday moments.
+                </span>
               </p>
             </ScrollReveal>
 
             <ScrollReveal variant="fade-up" delay={140}>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
-                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-1 sm:pt-2">
+                <div className="rounded-xl sm:rounded-2xl bg-[#1A0307]/75 backdrop-blur-xs border border-[#C49A3A]/45 px-3 py-2.5 sm:px-4 sm:py-3.5 text-center lg:text-left">
+                  <span className="block font-serif text-base sm:text-2xl font-extrabold text-[#FCE7B2]">
                     Since 1987
                   </span>
-                  <span className="text-xs text-gold-200/90">Serving Families With Trust</span>
+                  <span className="text-[11.5px] sm:text-xs text-gold-200/90 leading-snug block mt-0.5">
+                    Serving Families With Trust
+                  </span>
                 </div>
-                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
-                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+                <div className="rounded-xl sm:rounded-2xl bg-[#1A0307]/75 backdrop-blur-xs border border-[#C49A3A]/45 px-3 py-2.5 sm:px-4 sm:py-3.5 text-center lg:text-left">
+                  <span className="block font-serif text-base sm:text-2xl font-extrabold text-[#FCE7B2]">
                     BIS 916
                   </span>
-                  <span className="text-xs text-gold-200/90">100% Certified Hallmarked Gold</span>
+                  <span className="text-[11.5px] sm:text-xs text-gold-200/90 leading-snug block mt-0.5">
+                    100% Certified Gold
+                  </span>
                 </div>
-                <div className="rounded-2xl bg-[#1A0307]/70 backdrop-blur-xs border border-[#C49A3A]/45 px-4 py-3.5 text-center lg:text-left">
-                  <span className="block font-serif text-xl sm:text-2xl font-extrabold text-[#FCE7B2]">
+                <div className="col-span-2 sm:col-span-1 rounded-xl sm:rounded-2xl bg-[#1A0307]/75 backdrop-blur-xs border border-[#C49A3A]/45 px-3.5 py-2.5 sm:px-4 sm:py-3.5 flex sm:block items-center justify-between gap-2 text-left">
+                  <span className="block font-serif text-base sm:text-2xl font-extrabold text-[#FCE7B2]">
                     Thanjavur
                   </span>
-                  <span className="text-xs text-gold-200/90">South East Rampart Showroom</span>
+                  <span className="text-[11.5px] sm:text-xs text-gold-200/90">
+                    South East Rampart Showroom
+                  </span>
                 </div>
               </div>
             </ScrollReveal>
@@ -190,43 +174,7 @@ export const AboutPage: React.FC = () => {
       <FounderLegacySection />
 
       {/* 2. OUR JOURNEY */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        <ScrollReveal variant="fade-up">
-          <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#8C6018]">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Milestones Since 1987</span>
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#380711]">
-              Our Journey
-            </h2>
-            <p className="text-xs sm:text-sm md:text-base text-stone-600 leading-relaxed">
-              Every step of our growth has been shaped by the trust of our customers and our dedication to fair, dependable jewellery craft.
-            </p>
-          </div>
-        </ScrollReveal>
-
-        <StaggerReveal staggerMs={80} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {JOURNEY_MILESTONES.map((step, index) => (
-            <div
-              key={step.year}
-              className="bg-white rounded-2xl border border-[#E5D2B8] p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-3 hover:border-[#C49A3A] transition-colors"
-            >
-              <div className="space-y-2.5">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#380711] text-[#FCE7B2] text-xs font-bold tracking-wide">
-                  {index + 1}. {step.year}
-                </span>
-                <h3 className="font-serif text-lg font-bold text-[#380711]">
-                  {step.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </StaggerReveal>
-      </section>
+      <OurJourneySection />
 
       {/* 3. OUR VALUES */}
       <section className="bg-white border-y border-[#E5D2B8] py-12 sm:py-16">

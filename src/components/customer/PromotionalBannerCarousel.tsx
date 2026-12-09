@@ -16,7 +16,7 @@ export const PromotionalBannerCarousel: React.FC<PromotionalBannerCarouselProps>
   isLoading = false,
   forceViewport,
   autoPlayMs = 5500,
-  className = 'w-full max-w-full relative overflow-hidden h-[56vh] min-h-[320px] sm:h-[calc(100vh-48px)] bg-[#140204] select-none m-0 p-0 group/carousel'
+  className = 'w-full max-w-full relative overflow-hidden h-[clamp(385px,62svh,450px)] md:h-[440px] lg:h-[calc(100svh-81px)] bg-[#140204] select-none m-0 p-0 group/carousel'
 }) => {
   const navigate = useNavigate();
   const now = new Date().getTime();
@@ -92,7 +92,7 @@ export const PromotionalBannerCarousel: React.FC<PromotionalBannerCarouselProps>
     return (
       <section
         aria-label="Featured Promotions Loading"
-        className="w-full h-[56vh] min-h-[320px] sm:h-[calc(100vh-48px)] bg-gradient-to-r from-[#2B0309] via-[#420510] to-[#2B0309] animate-pulse"
+        className="w-full h-[clamp(385px,62svh,450px)] md:h-[440px] lg:h-[calc(100svh-81px)] bg-gradient-to-r from-[#2B0309] via-[#420510] to-[#2B0309] animate-pulse"
       />
     );
   }
@@ -156,31 +156,37 @@ export const PromotionalBannerCarousel: React.FC<PromotionalBannerCarouselProps>
                   loop
                   muted
                   playsInline
-                  className="w-full h-full object-cover object-center pointer-events-none"
+                  className="w-full h-full object-cover object-[center_40%] md:object-center pointer-events-none"
                 />
               ) : (
                 <img
                   src={resolvedSrc}
                   alt={altText}
                   loading={idx === 0 ? 'eager' : 'lazy'}
-                  className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slide:scale-[1.01]"
+                  className="w-full h-full object-cover object-[center_40%] md:object-center pointer-events-none transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slide:scale-[1.01]"
                 />
               )}
 
-              {/* Single Admin-Configured CTA Button: Centered above pagination on mobile, anchored bottom-right on desktop */}
+              {/* Subtle bottom gradient scrim on mobile so centered CTA & dots stay crisp */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#140205]/80 via-[#140205]/30 to-transparent md:hidden"
+              />
+
+              {/* Single Admin-Configured CTA Button: Centered above pagination on mobile (<768px), anchored bottom-right on md+ */}
               {ctaText && (
                 <div
-                  className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-10 md:right-14 bottom-12 sm:bottom-10 z-20 pointer-events-auto max-w-[92vw]"
+                  className="absolute left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-14 bottom-12 md:bottom-10 z-20 pointer-events-auto max-w-[92vw]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     type="button"
                     onClick={() => handleBannerClick(ctaLink)}
                     aria-label={`${ctaText} — ${altText}`}
-                    className="group/btn inline-flex items-center justify-center gap-2 sm:gap-3 px-5 sm:px-9 md:px-11 py-2 sm:py-4 md:py-4.5 rounded-full font-serif font-bold sm:font-extrabold text-xs sm:text-base md:text-lg tracking-wider sm:tracking-widest uppercase bg-brand-maroon-gradient text-gold-100 border sm:border-2 border-gold-400 hover:border-gold-300 hover:text-white shadow-[0_4px_20px_rgba(0,0,0,0.7)] hover:shadow-[0_0_36px_rgba(212,175,55,0.65)] hover:scale-[1.04] transition-all duration-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 cursor-pointer whitespace-nowrap"
+                    className="group/btn inline-flex items-center justify-center gap-2 md:gap-3 px-4 min-[360px]:px-5 md:px-11 py-2.5 md:py-4.5 rounded-full font-serif font-bold md:font-extrabold text-[11.5px] min-[360px]:text-xs md:text-lg tracking-wider md:tracking-widest uppercase bg-brand-maroon-gradient text-gold-100 border md:border-2 border-gold-400 hover:border-gold-300 hover:text-white shadow-[0_4px_20px_rgba(0,0,0,0.7)] hover:shadow-[0_0_36px_rgba(212,175,55,0.65)] hover:scale-[1.04] transition-all duration-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 cursor-pointer whitespace-nowrap leading-none"
                   >
                     <span>{ctaText}</span>
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-5.5 md:h-5.5 text-gold-300 group-hover/btn:text-gold-200 group-hover/btn:translate-x-1.5 transition-transform shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 md:w-5.5 md:h-5.5 text-gold-300 group-hover/btn:text-gold-200 group-hover/btn:translate-x-1.5 transition-transform shrink-0" />
                   </button>
                 </div>
               )}
@@ -196,23 +202,23 @@ export const PromotionalBannerCarousel: React.FC<PromotionalBannerCarouselProps>
             type="button"
             onClick={handlePrev}
             aria-label="Previous promotional banner"
-            className="absolute left-2.5 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#1e0205]/85 hover:bg-[#3d050d] border border-[#E6C56F]/65 text-[#F6DA8D] flex items-center justify-center backdrop-blur-sm shadow-xl opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all duration-300"
+            className="absolute left-2.5 md:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-12 md:h-12 rounded-full bg-[#1e0205]/85 hover:bg-[#3d050d] border border-[#E6C56F]/65 text-[#F6DA8D] flex items-center justify-center backdrop-blur-sm shadow-xl opacity-90 md:opacity-0 md:group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
-            <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
+            <ChevronLeft className="w-4 h-4 md:w-6 md:h-6" />
           </button>
 
           <button
             type="button"
             onClick={handleNext}
             aria-label="Next promotional banner"
-            className="absolute right-2.5 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-[#1e0205]/85 hover:bg-[#3d050d] border border-[#E6C56F]/65 text-[#F6DA8D] flex items-center justify-center backdrop-blur-sm shadow-xl opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all duration-300"
+            className="absolute right-2.5 md:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 md:w-12 md:h-12 rounded-full bg-[#1e0205]/85 hover:bg-[#3d050d] border border-[#E6C56F]/65 text-[#F6DA8D] flex items-center justify-center backdrop-blur-sm shadow-xl opacity-90 md:opacity-0 md:group-hover/carousel:opacity-100 focus-visible:opacity-100 transition-all duration-300"
           >
-            <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
+            <ChevronRight className="w-4 h-4 md:w-6 md:h-6" />
           </button>
 
-          {/* Centered Pagination Pill Indicators: Anchored cleanly at bottom-3 on mobile, bottom-4 on desktop */}
+          {/* Centered Pagination Pill Indicators: Anchored cleanly below CTA button on mobile (<768px), bottom-4 on md+ */}
           <div
-            className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#180205]/85 border border-[#C69B3D]/50 backdrop-blur-sm shadow-lg transition-all duration-300"
+            className="absolute bottom-3.5 md:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 md:gap-2 px-3 py-1 md:px-3.5 md:py-1.5 rounded-full bg-[#180205]/85 border border-[#C69B3D]/50 backdrop-blur-sm shadow-lg transition-all duration-300"
             role="tablist"
             aria-label="Promotional banner pagination"
           >

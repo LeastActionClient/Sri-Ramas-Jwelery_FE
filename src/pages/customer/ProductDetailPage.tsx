@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -22,6 +22,7 @@ import { formatWeight } from '@/utils/weight';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
 import { ScrollReveal } from '@/components/motion';
 import { SEO } from '@/components/common/SEO';
+import { WastageOfferDisplay } from '@/components/customer/WastageOfferDisplay';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -31,6 +32,17 @@ export const ProductDetailPage: React.FC = () => {
   const [copiedShare, setCopiedShare] = useState(false);
   const [isSpecsOpen, setIsSpecsOpen] = useState(false);
   const { displayPhone, telHref, buildWhatsAppUrl } = useStoreWhatsApp();
+
+  useEffect(() => {
+    if (!isZoomOpen || typeof window === 'undefined') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsZoomOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isZoomOpen]);
 
   // Fetch Product by Slug dynamically from backend/CMS
   const { data: product, isLoading, error } = useQuery({
@@ -337,17 +349,22 @@ export const ProductDetailPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-16 text-center animate-pulse space-y-6">
-        <div className="h-6 bg-stone-200 rounded max-w-xs mx-auto" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-5xl mx-auto">
-          <div className="lg:col-span-6 h-96 bg-stone-200 rounded-2xl" />
-          <div className="lg:col-span-6 space-y-4">
-            <div className="h-8 bg-stone-200 rounded w-3/4" />
+      <section className="w-full px-4 sm:px-6 lg:px-0 lg:w-[92%] lg:max-w-[1740px] mx-auto py-5 sm:py-6 lg:py-6 xl:py-8 lg:min-h-[calc(100dvh-var(--navbar-height))] lg:flex lg:flex-col lg:justify-center animate-pulse">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] gap-8 lg:gap-10 xl:gap-14 items-center w-full">
+          <div className="w-full aspect-square md:max-w-[620px] md:mx-auto lg:max-w-none lg:aspect-auto lg:h-[clamp(420px,calc(100dvh-var(--navbar-height)-7.5rem),820px)] bg-stone-200 rounded-2xl" />
+          <div className="space-y-5">
+            <div className="h-5 bg-stone-200 rounded w-1/3" />
+            <div className="h-10 bg-stone-200 rounded w-4/5" />
             <div className="h-20 bg-stone-200 rounded" />
-            <div className="h-40 bg-stone-200 rounded-xl" />
+            <div className="h-14 bg-stone-200 rounded-xl" />
+            <div className="h-14 bg-stone-200 rounded-xl" />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="h-12 bg-stone-200 rounded-xl" />
+              <div className="h-12 bg-stone-200 rounded-xl" />
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -418,19 +435,26 @@ export const ProductDetailPage: React.FC = () => {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Main Product Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* 
-            LEFT COLUMN: Product Image & Gallery (5 cols on lg)
-            - Fills display card completely without unwanted white padding or empty spaces.
-            - Interactive click-to-enlarge zoom modal.
-            - Thumbnail gallery if multiple images are available.
+      <section className="w-full px-3.5 sm:px-6 lg:px-0 lg:w-[92%] lg:max-w-[1740px] mx-auto py-4 sm:py-6 lg:py-5 xl:py-7 lg:min-h-[calc(100dvh-var(--navbar-height))] lg:flex lg:flex-col lg:justify-center">
+        {/* Main Product Layout: ~47% showcase gallery / ~53% product information */}
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] gap-6 sm:gap-8 lg:gap-10 xl:gap-14 w-full ${
+            isSpecsOpen ? 'lg:items-start' : 'lg:items-center'
+          }`}
+        >
+          {/*
+            LEFT COLUMN: Product Image & Gallery (~47% on desktop)
+            - Scales with both column width and available viewport height below the navbar.
+            - Interactive click-to-enlarge zoom modal and multi-media thumbnail strip.
           */}
-          <div className="lg:col-span-5 space-y-4">
+          <div
+            className={`space-y-3 sm:space-y-4 min-w-0 w-full md:max-w-[620px] md:mx-auto lg:max-w-none ${
+              isSpecsOpen ? 'lg:sticky lg:top-[calc(var(--navbar-height)+1.5rem)]' : ''
+            }`}
+          >
             <div
               onClick={() => hasValidImage && !isCurrentVideo && setIsZoomOpen(true)}
-              className={`relative aspect-square w-full rounded-2xl overflow-hidden border border-gold-300/60 shadow-md bg-[#FAF6F0] group flex items-center justify-center ${
+              className={`relative aspect-square lg:aspect-auto lg:h-[clamp(420px,calc(100dvh-var(--navbar-height)-7.5rem),820px)] w-full rounded-2xl overflow-hidden border border-gold-300/60 shadow-md bg-[#FAF6F0] group flex items-center justify-center ${
                 hasValidImage && !isCurrentVideo ? 'cursor-zoom-in' : ''
               }`}
             >
@@ -492,7 +516,7 @@ export const ProductDetailPage: React.FC = () => {
 
             {/* Thumbnail Gallery Navigation */}
             {mediaList.length > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1 scrollbar-none">
                 {mediaList.map((med, idx) => {
                   const isVid = med.type === 'VIDEO' || /\.(mp4|webm|mov)$/i.test(med.url);
                   return (
@@ -503,7 +527,7 @@ export const ProductDetailPage: React.FC = () => {
                         setSelectedImageIndex(idx);
                         setImgFailed(false);
                       }}
-                      className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
+                      className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                         selectedImageIndex === idx
                           ? 'border-[#C49A3A] ring-2 ring-[#C49A3A]/40 scale-102'
                           : 'border-stone-200 opacity-75 hover:opacity-100'
@@ -527,12 +551,12 @@ export const ProductDetailPage: React.FC = () => {
             )}
           </div>
 
-          {/* 
-            RIGHT COLUMN: Product Details, Specifications & Enquiries (7 cols on lg)
+          {/*
+            RIGHT COLUMN: Product Details, Specifications & Enquiries (~53% on desktop)
           */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-5 xl:space-y-6 min-w-0">
             {/* Header: SKU, Category & Title */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-stone-600">
                 <span className="font-mono uppercase font-bold tracking-wider text-[#380711]">
                   SKU: {product.sku}
@@ -555,50 +579,23 @@ export const ProductDetailPage: React.FC = () => {
                 )}
               </div>
 
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#380711] leading-tight tracking-wide">
+              <h1 className="font-serif text-2xl sm:text-3xl lg:text-[2rem] xl:text-[2.5rem] font-extrabold text-[#380711] leading-[1.15] tracking-wide">
                 {product.title || product.name}
               </h1>
 
               {product.description && (
-                <p className="text-sm sm:text-base text-stone-700 leading-relaxed font-normal pt-1">
+                <p className="text-sm sm:text-base xl:text-[17px] text-stone-700 leading-relaxed font-normal pt-0.5 max-w-3xl">
                   {product.description}
                 </p>
               )}
             </div>
 
             {/* Conditional Wastage Display (only rendered when Actual or Offer wastage is present) */}
-            {(actualWastage !== null || offerWastage !== null) && (
-              <div className="rounded-2xl bg-[#FAF3E5]/80 border border-[#C49A3A]/50 px-5 py-4 flex flex-wrap items-center gap-4 sm:gap-6 shadow-2xs">
-                {actualWastage !== null && offerWastage !== null ? (
-                  <>
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-stone-600">
-                      <span className="font-semibold uppercase tracking-wider text-[11px] text-stone-500">
-                        Actual Wastage:
-                      </span>
-                      <span className="line-through font-semibold text-stone-400 tabular-nums">
-                        {actualWastage}%
-                      </span>
-                    </div>
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#380711] text-[#FCE7B2] border border-[#C49A3A]/60 text-xs sm:text-sm font-bold shadow-xs tabular-nums">
-                      <span>Offer Wastage:</span>
-                      <span className="text-[#FFE28A]">{offerWastage}%</span>
-                    </div>
-                  </>
-                ) : actualWastage !== null ? (
-                  <div className="flex items-center gap-2 text-xs sm:text-sm text-[#380711] tabular-nums">
-                    <span className="font-semibold uppercase tracking-wider text-[11px] text-stone-600">
-                      Actual Wastage:
-                    </span>
-                    <span className="font-bold">{actualWastage}%</span>
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#380711] text-[#FCE7B2] border border-[#C49A3A]/60 text-xs sm:text-sm font-bold shadow-xs tabular-nums">
-                    <span>Offer Wastage:</span>
-                    <span className="text-[#FFE28A]">{offerWastage}%</span>
-                  </div>
-                )}
-              </div>
-            )}
+            <WastageOfferDisplay
+              actualWastagePercent={actualWastage}
+              offerWastagePercent={offerWastage}
+              variant="detail"
+            />
 
             {/* 
               DYNAMIC SPECIFICATIONS ACCORDION SECTION
@@ -647,31 +644,33 @@ export const ProductDetailPage: React.FC = () => {
               </button>
 
               <div
-                className={`transition-all duration-300 ease-in-out overflow-hidden ${
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
                   isSpecsOpen
-                    ? 'max-h-[900px] opacity-100 border-t border-stone-200'
-                    : 'max-h-0 opacity-0 border-t-0'
+                    ? 'grid-rows-[1fr] opacity-100 border-t border-stone-200'
+                    : 'grid-rows-[0fr] opacity-0 border-t-0'
                 }`}
               >
-                {specRows.length > 0 ? (
-                  <dl className="divide-y divide-stone-100 text-xs sm:text-sm bg-white">
-                    {specRows.map((spec, i) => (
-                      <div
-                        key={i}
-                        className="grid grid-cols-2 px-5 py-3 hover:bg-stone-50/60 transition-colors items-center"
-                      >
-                        <dt className="text-stone-600 font-medium">{spec.label}</dt>
-                        <dd className="font-semibold text-[#380711] text-right sm:text-left">
-                          {spec.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <div className="p-5 text-center text-xs text-stone-500 italic bg-white">
-                    Hallmark and gram weight details are verified on piece tag — enquire with our showroom specialists.
-                  </div>
-                )}
+                <div className="overflow-hidden">
+                  {specRows.length > 0 ? (
+                    <dl className="divide-y divide-stone-100 text-xs sm:text-sm bg-white">
+                      {specRows.map((spec, i) => (
+                        <div
+                          key={i}
+                          className="grid grid-cols-2 px-5 py-3 hover:bg-stone-50/60 transition-colors items-center gap-2"
+                        >
+                          <dt className="text-stone-600 font-medium">{spec.label}</dt>
+                          <dd className="font-semibold text-[#380711] text-right sm:text-left break-words">
+                            {spec.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <div className="p-5 text-center text-xs text-stone-500 italic bg-white">
+                      Hallmark and gram weight details are verified on piece tag — enquire with our showroom specialists.
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -711,7 +710,7 @@ export const ProductDetailPage: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Enquire about this product on WhatsApp"
-                    className="w-full py-3.5 px-6 rounded-xl font-bold text-sm tracking-wide bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full min-h-[46px] py-3 sm:py-3.5 px-5 sm:px-6 rounded-xl font-bold text-sm tracking-wide bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                   >
                     <MessageCircle className="w-5 h-5 text-white shrink-0 fill-current" />
                     <span>{isOutOfStock ? 'Enquire Out of Stock / Custom Order' : 'WhatsApp Enquiry'}</span>
@@ -721,7 +720,7 @@ export const ProductDetailPage: React.FC = () => {
                   <a
                     href={telHref}
                     aria-label={`Call Showroom at ${displayPhone}`}
-                    className="w-full py-3.5 px-6 rounded-xl font-bold text-sm tracking-wide bg-[#380711] hover:bg-[#4E0A18] text-[#F5DE9C] border border-[#C49A3A]/40 shadow-luxury flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full min-h-[46px] py-3 sm:py-3.5 px-5 sm:px-6 rounded-xl font-bold text-sm tracking-wide bg-[#380711] hover:bg-[#4E0A18] text-[#F5DE9C] border border-[#C49A3A]/40 shadow-luxury flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                   >
                     <Phone className="w-4 h-4 text-[#C49A3A] shrink-0" />
                     <span>Call Showroom ({displayPhone})</span>
@@ -747,7 +746,7 @@ export const ProductDetailPage: React.FC = () => {
                         url: typeof window !== 'undefined' ? window.location.href : `/products/${product.slug}`,
                       },
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm tracking-wide bg-burgundy-900/90 hover:bg-burgundy-800 text-gold-100 border border-gold-500/30 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm tracking-wide bg-burgundy-900/90 hover:bg-burgundy-800 text-gold-100 border border-gold-500/30 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                   >
                     <MessageSquare className="w-4 h-4 text-gold-400 shrink-0" />
                     <span>Enquire via Form</span>
@@ -756,7 +755,7 @@ export const ProductDetailPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm tracking-wide bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm tracking-wide bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                   >
                     {copiedShare ? (
                       <>
@@ -787,7 +786,7 @@ export const ProductDetailPage: React.FC = () => {
             </ScrollReveal>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Enlarged Image Zoom Lightbox Modal */}
       {isZoomOpen && hasValidImage && (

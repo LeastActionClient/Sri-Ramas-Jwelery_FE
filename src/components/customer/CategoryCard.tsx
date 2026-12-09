@@ -173,7 +173,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       </div>
 
       {/* 2. Category Name Directly Below (Dark Burgundy #380711, hover antique gold #A4792B) */}
-      <span className="mt-2.5 sm:mt-3.5 font-serif text-xs sm:text-sm md:text-base font-bold tracking-wider uppercase text-[#380711] group-hover:text-[#A4792B] transition-colors duration-200 text-center leading-snug line-clamp-1 max-w-[130px] sm:max-w-[200px]">
+      <span className="mt-2.5 sm:mt-3.5 font-serif text-xs sm:text-sm md:text-base font-bold tracking-wide uppercase text-[#380711] group-hover:text-[#A4792B] transition-colors duration-200 text-center leading-snug line-clamp-2 min-h-[2.25rem] max-w-[144px] sm:max-w-[210px] px-1">
         {category.name}
       </span>
     </div>

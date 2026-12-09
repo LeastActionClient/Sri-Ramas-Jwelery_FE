@@ -19,17 +19,26 @@ import {
   Check,
   UploadCloud,
   Link as LinkIcon,
-  ArrowRight
+  ArrowRight,
+  MoreVertical
 } from 'lucide-react';
 import { cmsApi, BannerAdminPayload } from '@/services/api/cms.api';
 import { mediaApi } from '@/services/api/media.api';
 import { HeroBanner } from '@/types';
 import { PromotionalBannerCarousel } from '@/components/customer/PromotionalBannerCarousel';
 import { AdminModalPortal } from './AdminModalPortal';
+import {
+  AdminMobileActionSheet,
+  AdminMobileDetailsSheet,
+  AdminSheetAction,
+  AdminSheetDetailRow
+} from './AdminMobileSheet';
 
 interface BannerManagementPanelProps {
   onStatusMessage?: (msg: string) => void;
   onErrorMessage?: (err: string) => void;
+  title?: string;
+  subtitle?: string;
 }
 
 // Exactly 5 simplified fields required by Sri Ramas Jewellery Master Prompt:
@@ -76,7 +85,9 @@ function createEmptyBannerForm(): SimplifiedBannerFormState {
 
 export const BannerManagementPanel: React.FC<BannerManagementPanelProps> = ({
   onStatusMessage,
-  onErrorMessage
+  onErrorMessage,
+  title = 'Banner Management',
+  subtitle = 'Manage your homepage banners.'
 }) => {
   const queryClient = useQueryClient();
   const [localMsg, setLocalMsg] = useState<string | null>(null);
@@ -90,6 +101,8 @@ export const BannerManagementPanel: React.FC<BannerManagementPanelProps> = ({
   const [destinationSearch, setDestinationSearch] = useState('');
   const [isDestinationOpen, setIsDestinationOpen] = useState(false);
   const [previewBanner, setPreviewBanner] = useState<HeroBanner | null>(null);
+  const [mobileActionBanner, setMobileActionBanner] = useState<HeroBanner | null>(null);
+  const [mobileDetailBanner, setMobileDetailBanner] = useState<HeroBanner | null>(null);
   const [isDraggingMedia, setIsDraggingMedia] = useState(false);
   const [copiedMedia, setCopiedMedia] = useState(false);
   const [showUrlInput, setShowUrlInput] = useState(false);
@@ -471,18 +484,18 @@ export const BannerManagementPanel: React.FC<BannerManagementPanelProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-burgundy-950">
-            Homepage Promotional Banners
-          </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Manage your high-impact promotional carousel, multi-media artwork, and searchable destinations.
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy-950 tracking-tight">
+            {title}
+          </h1>
+          <p className="text-sm text-stone-600 mt-1">
+            {subtitle}
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-maroon-gradient text-gold-200 text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-maroon-gradient text-gold-200 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md hover:opacity-95 shrink-0 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 text-gold-400" />
           <span>Add Promotional Banner</span>
@@ -513,8 +526,8 @@ export const BannerManagementPanel: React.FC<BannerManagementPanelProps> = ({
         </div>
       )}
 
-      {/* Banners Table */}
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+      {/* Banners Table (Desktop md+) / Standalone Mobile Cards (< md) */}
+      <div className="md:bg-white md:rounded-2xl md:border md:border-stone-200 md:shadow-sm md:overflow-hidden">
         {/* Desktop Table View */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -646,128 +659,214 @@ export const BannerManagementPanel: React.FC<BannerManagementPanelProps> = ({
           </table>
         </div>
 
-        {/* Mobile App-Style Banner Cards */}
-        <div className="block md:hidden p-3.5 space-y-3">
+        {/* Minimal Mobile App-Style Banner Cards (< md): Clean preview + 3-dot menu + Details sheet */}
+        <div className="block md:hidden space-y-2.5">
           {isLoading ? (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               Loading promotional banners...
             </div>
           ) : banners.length > 0 ? (
             banners.map((b) => {
               const mediaUrl = b.mediaUrl || b.desktopImageUrl || b.imageUrl || '';
               const isVideo = b.mediaType === 'VIDEO' || /\.(mp4|webm|mov)(\?.*)?$/i.test(mediaUrl);
+              const scheduleText =
+                b.startDate || b.endDate
+                  ? `${b.startDate ? b.startDate.slice(0, 10) : 'Start'} to ${
+                      b.endDate ? b.endDate.slice(0, 10) : 'End'
+                    }`
+                  : 'Always active';
+              const metaLine = [isVideo ? 'Video' : 'Image', b.destinationType || 'Page', scheduleText].join(' · ');
 
               return (
                 <div
                   key={b._id}
-                  className="bg-[#FCFAF6] border border-stone-200/90 rounded-xl p-3.5 space-y-3 shadow-xs"
+                  className="bg-white border border-stone-200 rounded-xl p-3 space-y-2.5 shadow-2xs"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="w-20 h-12 rounded-lg bg-[#3A060E] overflow-hidden shrink-0 border border-gold-400/50 relative">
-                      {isVideo ? (
-                        <div className="w-full h-full flex items-center justify-center bg-black/40 text-gold-300">
-                          <Film className="w-5 h-5" />
-                        </div>
-                      ) : mediaUrl ? (
-                        <img
+                  {/* Clean 16:9 Media Preview */}
+                  <div className="relative w-full aspect-[16/9] rounded-xl bg-[#3A060E] overflow-hidden border border-gold-400/50">
+                    {isVideo ? (
+                      mediaUrl ? (
+                        <video
                           src={mediaUrl}
-                          alt={b.title}
                           className="w-full h-full object-cover"
+                          muted
+                          playsInline
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-stone-400">
-                          <ImageIcon className="w-5 h-5" />
+                        <div className="w-full h-full flex items-center justify-center bg-black/40 text-gold-300">
+                          <Film className="w-6 h-6" />
                         </div>
-                      )}
-                      <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 bg-black/75 text-white text-[8px] font-bold rounded">
-                        {isVideo ? 'VIDEO' : 'IMAGE'}
-                      </span>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <h4 className="font-serif font-bold text-sm text-burgundy-950 truncate">
-                          {b.buttonName || b.ctaText || b.title}
-                        </h4>
-                        <span className="px-1.5 py-0.5 rounded bg-stone-100 text-[9px] font-mono font-bold text-stone-600 uppercase shrink-0">
-                          {b.destinationType || 'PAGE'}
-                        </span>
+                      )
+                    ) : mediaUrl ? (
+                      <img
+                        src={mediaUrl}
+                        alt={b.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-stone-400">
+                        <ImageIcon className="w-6 h-6" />
                       </div>
-
-                      <div className="text-[11px] font-mono text-stone-500 truncate mt-1">
-                        ↳ {b.navigationDestination || b.ctaLink || b.targetLink || '/'}
-                      </div>
-
-                      <div className="text-[10px] text-stone-500 font-mono mt-1">
-                        {b.startDate || b.endDate ? (
-                          <span>
-                            {b.startDate ? b.startDate.slice(0, 10) : 'Start'} to {b.endDate ? b.endDate.slice(0, 10) : 'End'}
-                          </span>
-                        ) : (
-                          <span className="text-stone-400 italic">Always Active</span>
-                        )}
-                      </div>
-                    </div>
+                    )}
                   </div>
 
-                  {/* Actions & Status Footer */}
-                  <div className="pt-2 border-t border-stone-200/60 flex items-center justify-between gap-2">
+                  {/* Upper Content + Vertical Three-Dot Menu */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-sans font-semibold text-[15px] text-burgundy-950 leading-snug break-words">
+                        {b.buttonName || b.ctaText || b.title}
+                      </h4>
+                      <div className="text-[12.5px] text-stone-600 mt-0.5 leading-snug">
+                        {metaLine}
+                      </div>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={() => handleToggleStatus(b)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition-colors ${
-                        b.isActive
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-stone-200 text-stone-600'
+                      onClick={() => setMobileActionBanner(b)}
+                      className="w-9 h-9 -mr-1 -mt-0.5 inline-flex items-center justify-center rounded-lg text-stone-600 hover:text-burgundy-950 hover:bg-stone-100 shrink-0"
+                      aria-label={`Actions for ${b.buttonName || b.title}`}
+                    >
+                      <MoreVertical className="w-4.5 h-4.5" />
+                    </button>
+                  </div>
+
+                  {/* Single Subtle Divider + Dot Status & Details Trigger */}
+                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 text-[12.5px]">
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-medium ${
+                        b.isActive ? 'text-emerald-700' : 'text-stone-600'
                       }`}
                     >
-                      {b.isActive ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          b.isActive ? 'bg-emerald-500' : 'bg-stone-400'
+                        }`}
+                      />
                       <span>{b.isActive ? 'Active' : 'Hidden'}</span>
-                    </button>
+                    </span>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewBanner(b)}
-                        className="p-1.5 rounded-lg border border-gold-300/70 hover:bg-gold-50 text-burgundy-900"
-                        title="Preview banner"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(b)}
-                        className="p-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700"
-                        title="Edit banner"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(b)}
-                        className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
-                        title="Delete banner"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileDetailBanner(b)}
+                      className="min-h-[34px] inline-flex items-center gap-1 px-1.5 text-[13px] font-semibold text-burgundy-900 hover:text-gold-800"
+                    >
+                      <span>Details</span>
+                    </button>
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               No promotional banners configured yet.
             </div>
           )}
         </div>
       </div>
 
+      {/* Mobile Three-Dot Banner Action Menu Bottom Sheet */}
+      {(() => {
+        if (!mobileActionBanner) return null;
+        const b = mobileActionBanner;
+        const actions: AdminSheetAction[] = [
+          {
+            key: 'preview',
+            label: 'Preview Banner',
+            icon: <Eye className="w-4 h-4" />,
+            onClick: () => setPreviewBanner(b),
+          },
+          {
+            key: 'edit',
+            label: 'Edit Banner',
+            icon: <Edit2 className="w-4 h-4" />,
+            onClick: () => openEditModal(b),
+          },
+          {
+            key: 'toggle',
+            label: b.isActive ? 'Hide Banner' : 'Activate Banner',
+            icon: b.isActive ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />,
+            onClick: () => handleToggleStatus(b),
+          },
+          {
+            key: 'delete',
+            label: 'Delete Banner',
+            icon: <Trash2 className="w-4 h-4" />,
+            destructive: true,
+            onClick: () => handleDelete(b),
+          },
+        ];
+
+        return (
+          <AdminMobileActionSheet
+            open={true}
+            onClose={() => setMobileActionBanner(null)}
+            title={b.buttonName || b.ctaText || b.title}
+            subtitle={b.navigationDestination || b.ctaLink || '/'}
+            actions={actions}
+          />
+        );
+      })()}
+
+      {/* Mobile Consolidated Banner Details Sheet */}
+      {(() => {
+        if (!mobileDetailBanner) return null;
+        const b = mobileDetailBanner;
+        const mediaUrl = b.mediaUrl || b.desktopImageUrl || b.imageUrl || '';
+        const isVideo = b.mediaType === 'VIDEO' || /\.(mp4|webm|mov)(\?.*)?$/i.test(mediaUrl);
+        const rows: AdminSheetDetailRow[] = [
+          { label: 'Button Label', value: b.buttonName || b.ctaText || b.title },
+          { label: 'Media Type', value: isVideo ? 'Video' : 'Image' },
+          { label: 'Destination Type', value: b.destinationType || 'PAGE' },
+          { label: 'Destination URL', value: b.navigationDestination || b.ctaLink || b.targetLink || '/' },
+          {
+            label: 'Schedule',
+            value:
+              b.startDate || b.endDate
+                ? `${b.startDate ? b.startDate.slice(0, 10) : 'Start'} to ${
+                    b.endDate ? b.endDate.slice(0, 10) : 'End'
+                  }`
+                : 'Always Active',
+          },
+          {
+            label: 'Status',
+            value: (
+              <span className={b.isActive ? 'text-emerald-700' : 'text-stone-600'}>
+                {b.isActive ? 'Active' : 'Hidden'}
+              </span>
+            ),
+          },
+        ];
+
+        return (
+          <AdminMobileDetailsSheet
+            open={true}
+            onClose={() => setMobileDetailBanner(null)}
+            title={b.buttonName || b.ctaText || b.title}
+            subtitle="Banner Details"
+            rows={rows}
+            footer={
+              <button
+                type="button"
+                onClick={() => {
+                  const target = b;
+                  setMobileDetailBanner(null);
+                  openEditModal(target);
+                }}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-burgundy-900 text-gold-200 text-xs font-semibold"
+              >
+                Edit Banner
+              </button>
+            }
+          />
+        );
+      })()}
+
       {/* Simplified 5-Field Banner Editor Modal */}
       {isEditorOpen && (
         <AdminModalPortal>
-          <div className="fixed inset-0 z-[9999] flex items-start justify-center p-2 sm:p-6 overflow-y-auto bg-charcoal-950/70 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden my-2 sm:my-4 max-h-[94vh] flex flex-col animate-modal-enter overflow-x-hidden min-w-0">
+          <div className="fixed inset-0 z-[9999] flex items-end sm:items-start justify-center p-0 sm:p-6 overflow-y-auto bg-charcoal-950/70 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full sm:max-w-3xl bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden sm:my-4 max-h-[95dvh] sm:max-h-[94vh] flex flex-col animate-modal-enter overflow-x-hidden min-w-0">
             <div className="bg-burgundy-900 text-gold-100 p-3.5 sm:p-5 border-b border-gold-600/40 flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-2">
                 <h3 className="font-serif font-bold text-base sm:text-lg text-gold-100 truncate">

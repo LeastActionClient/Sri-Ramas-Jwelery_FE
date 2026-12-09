@@ -22,7 +22,11 @@ import {
   ClipboardPaste,
   Copy,
   Check,
-  UploadCloud
+  RotateCcw,
+  Info,
+  Filter,
+  MoreVertical,
+  Globe
 } from 'lucide-react';
 import { productsApi, ProductAdminPayload } from '@/services/api/products.api';
 import { categoriesApi } from '@/services/api/categories.api';
@@ -34,9 +38,41 @@ import {
 } from '@/services/api/media.api';
 import { ProductCard } from '@/components/customer/ProductCard';
 import { AdminModalPortal } from '@/components/admin/AdminModalPortal';
+import { AdminDetailsPopover } from '@/components/admin/AdminDetailsPopover';
+import {
+  AdminMobileActionSheet,
+  AdminMobileDetailsSheet,
+  AdminSheetAction,
+  AdminSheetDetailRow
+} from '@/components/admin/AdminMobileSheet';
 import { Product } from '@/types';
 import { generateLocalProductSkuPreview } from '@/utils/sku';
 import { extractApiErrorMessage } from '@/utils/apiError';
+import { formatWeight } from '@/utils/weight';
+
+const formatMetalTitle = (metal?: string | null): string => {
+  if (!metal) return 'Gold';
+  const upper = metal.toUpperCase();
+  if (upper === 'GOLD') return 'Gold';
+  if (upper === 'SILVER') return 'Silver';
+  if (upper === 'PLATINUM') return 'Platinum';
+  if (upper === 'DIAMOND') return 'Diamond';
+  return metal.charAt(0).toUpperCase() + metal.slice(1).toLowerCase();
+};
+
+const formatClassificationLabel = (classification?: string | null): string => {
+  if (!classification) return '';
+  const upper = classification.toUpperCase();
+  if (upper === 'BRIDAL') return 'Bridal';
+  if (upper === 'TRADITIONAL') return 'Traditional';
+  if (upper === 'DAILY_WEAR') return 'Daily Wear';
+  return classification
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+};
+
+const formatWastageNumber = (value: number): string => `${Number(value.toFixed(2))}%`;
 
 const computeWeightValidationError = (grossStr: string, netStr: string): string | null => {
   const gross = grossStr.trim().length > 0 ? Number(grossStr) : null;
@@ -151,6 +187,12 @@ export const ProductManagementPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [visibilityFilter, setVisibilityFilter] = useState('');
   const [metalFilter, setMetalFilter] = useState<'ALL' | StudioMetalType>('ALL');
+  const [mobileFilterDrawerOpen, setMobileFilterDrawerOpen] = useState(false);
+  const [draftCategoryFilter, setDraftCategoryFilter] = useState('');
+  const [draftVisibilityFilter, setDraftVisibilityFilter] = useState('');
+  const [draftMetalFilter, setDraftMetalFilter] = useState<'ALL' | StudioMetalType>('ALL');
+  const [mobileActionItem, setMobileActionItem] = useState<{ product: Product; index: number } | null>(null);
+  const [mobileDetailProduct, setMobileDetailProduct] = useState<Product | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
@@ -983,23 +1025,289 @@ export const ProductManagementPage: React.FC = () => {
     }
   };
 
+  const hasActiveFilters = Boolean(
+    searchTerm.trim() || categoryFilter || visibilityFilter || metalFilter !== 'ALL'
+  );
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setCategoryFilter('');
+    setVisibilityFilter('');
+    setMetalFilter('ALL');
+  };
+
+  const renderMetalPopoverTrigger = (p: Product) => {
+    const rawMetal = (p.metalType || p.metal?.metalType || 'GOLD').toUpperCase();
+    const metalDisplay = formatMetalTitle(rawMetal);
+    const rawPurity = (p.purity || p.metal?.purity || '').trim();
+    const diamondCut = p.metalDetails?.diamondDetails?.cut;
+    const diamondCarat = p.metalDetails?.diamondDetails?.caratWeight || p.stoneWeightGrams;
+    const gross = p.metal?.grossWeightGrams ?? p.grossWeightGrams ?? null;
+    const net = p.metal?.netWeightGrams ?? p.netMetalWeightGrams ?? null;
+    const hasGross = typeof gross === 'number' && gross > 0;
+    const hasNet = typeof net === 'number' && net > 0;
+
+    let purityDisplay = 'Not set';
+    if (rawMetal === 'DIAMOND') {
+      const parts = [diamondCut, diamondCarat ? `${diamondCarat} ct` : ''].filter(Boolean);
+      purityDisplay = parts.length > 0 ? parts.join(' · ') : 'Not set';
+    } else if (rawPurity) {
+      purityDisplay =
+        rawMetal === 'PLATINUM' && !rawPurity.startsWith('Pt') ? `Pt${rawPurity}` : rawPurity;
+    }
+
+    return (
+      <AdminDetailsPopover
+        title="Metal & Weight Details"
+        triggerAriaLabel={`View metal and weight details for ${p.title || p.name}`}
+        triggerClassName="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF6F0] hover:bg-gold-100/80 border border-gold-300/70 text-sm font-semibold text-burgundy-950 transition-colors"
+        trigger={
+          <>
+            <span>{metalDisplay}</span>
+            <Info className="w-3.5 h-3.5 text-gold-700 shrink-0" />
+          </>
+        }
+      >
+        <dl className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-stone-600 font-medium">Metal Type:</dt>
+            <dd className="font-semibold text-burgundy-950">{metalDisplay}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-stone-600 font-medium">Purity:</dt>
+            <dd className="font-semibold text-burgundy-950">{purityDisplay}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-stone-600 font-medium">Gross Weight:</dt>
+            <dd className="font-semibold text-burgundy-950 tabular-nums">
+              {hasGross ? formatWeight(gross) : 'Not set'}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-stone-600 font-medium">Net Weight:</dt>
+            <dd className="font-semibold text-burgundy-950 tabular-nums">
+              {hasNet ? formatWeight(net) : 'Not set'}
+            </dd>
+          </div>
+        </dl>
+      </AdminDetailsPopover>
+    );
+  };
+
+  const renderWastageStockPopoverTrigger = (p: Product) => {
+    const actual =
+      typeof p.actualWastagePercent === 'number' && Number.isFinite(p.actualWastagePercent)
+        ? p.actualWastagePercent
+        : null;
+    const offer =
+      typeof p.offerWastagePercent === 'number' && Number.isFinite(p.offerWastagePercent)
+        ? p.offerWastagePercent
+        : null;
+    const qty = p.stockQuantity ?? 1;
+    const isOut = p.stockStatus === 'OUT_OF_STOCK';
+
+    const hasValidLowerOffer =
+      (actual !== null && offer !== null && offer < actual) ||
+      (actual === null && offer === 0);
+
+    return (
+      <AdminDetailsPopover
+        title="Wastage & Stock Details"
+        triggerAriaLabel={`View wastage and stock details for ${p.title || p.name}`}
+        triggerClassName="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-gold-300/80 bg-[#FAF6F0] hover:bg-gold-100 text-burgundy-900 transition-colors shrink-0"
+        trigger={<Info className="w-3.5 h-3.5 text-gold-700" />}
+      >
+        <dl className="space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-burgundy-900 font-semibold">Actual Wastage:</dt>
+            <dd className="tabular-nums">
+              {actual !== null ? (
+                <span
+                  className={`font-semibold text-[#8B6508] ${
+                    hasValidLowerOffer ? 'line-through decoration-2 decoration-[#8B6508]' : ''
+                  }`}
+                >
+                  {formatWastageNumber(actual)}
+                </span>
+              ) : (
+                <span className="text-stone-600 font-medium">Not set</span>
+              )}
+            </dd>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-burgundy-900 font-semibold">Offer Wastage:</dt>
+            <dd className="tabular-nums">
+              {hasValidLowerOffer && offer !== null ? (
+                <span className="font-bold text-[#8B6508]">{formatWastageNumber(offer)}</span>
+              ) : actual !== null && offer !== null && offer === actual ? (
+                <span className="font-semibold text-[#8B6508]">{formatWastageNumber(offer)}</span>
+              ) : (
+                <span className="text-stone-600 font-medium">Not set</span>
+              )}
+            </dd>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-gold-200/70">
+            <dt className="text-stone-600 font-medium">Stock Quantity:</dt>
+            <dd className="font-semibold text-burgundy-950 tabular-nums">
+              {qty} {qty === 1 ? 'pc' : 'pcs'}
+            </dd>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-stone-600 font-medium">Stock Status:</dt>
+            <dd className={`font-semibold ${isOut ? 'text-red-700' : 'text-emerald-700'}`}>
+              {isOut ? 'Out of Stock' : 'In Stock'}
+            </dd>
+          </div>
+        </dl>
+      </AdminDetailsPopover>
+    );
+  };
+
+  const renderOrderControls = (p: Product, index: number) => (
+    <div className="inline-flex items-center gap-2">
+      <span className="text-sm font-semibold text-burgundy-950 min-w-[24px] tabular-nums">
+        {p.displayOrder ?? 0}
+      </span>
+      <div className="flex flex-col gap-1">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={() => handleMoveOrder(index, -1)}
+          className="w-7 h-6 inline-flex items-center justify-center rounded border border-stone-200 bg-white text-burgundy-900 hover:bg-gold-50 hover:border-gold-400 disabled:opacity-35 disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed transition-colors"
+          title="Move Up"
+          aria-label={`Move ${p.title || p.name} up`}
+        >
+          <ArrowUp className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          disabled={index === products.length - 1}
+          onClick={() => handleMoveOrder(index, 1)}
+          className="w-7 h-6 inline-flex items-center justify-center rounded border border-stone-200 bg-white text-burgundy-900 hover:bg-gold-50 hover:border-gold-400 disabled:opacity-35 disabled:bg-stone-100 disabled:text-stone-400 disabled:cursor-not-allowed transition-colors"
+          title="Move Down"
+          aria-label={`Move ${p.title || p.name} down`}
+        >
+          <ArrowDown className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderActionButtons = (p: Product) => (
+    <div className="inline-flex items-center justify-end gap-2">
+      <button
+        type="button"
+        onClick={() => setPreviewProduct(p)}
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-gold-400/80 bg-gold-50/80 hover:bg-gold-100 text-burgundy-900 transition-colors"
+        title="View Product"
+        aria-label={`View Product ${p.title || p.name}`}
+      >
+        <Eye className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => openEditModal(p)}
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-burgundy-900/25 bg-burgundy-50 hover:bg-burgundy-100 text-burgundy-900 transition-colors"
+        title="Edit Product"
+        aria-label={`Edit Product ${p.title || p.name}`}
+      >
+        <Edit2 className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => handleDelete(p)}
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 transition-colors"
+        title="Delete Product"
+        aria-label={`Delete Product ${p.title || p.name}`}
+      >
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  );
+
+  const renderStockToggleButton = (p: Product) => {
+    const isOut = p.stockStatus === 'OUT_OF_STOCK';
+    return (
+      <button
+        type="button"
+        onClick={() => handleToggleStockStatus(p)}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+          isOut
+            ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+        }`}
+        title={`Click to mark ${isOut ? 'In Stock' : 'Out of Stock'}`}
+      >
+        <span className={`w-1.5 h-1.5 rounded-full ${isOut ? 'bg-red-500' : 'bg-emerald-500'}`} />
+        <span>{isOut ? 'Out of Stock' : 'In Stock'}</span>
+      </button>
+    );
+  };
+
+  const renderVisibilityButton = (p: Product) => {
+    const isPublished = p.visibility === 'PUBLISHED';
+    const label = isPublished
+      ? 'Published'
+      : p.visibility === 'ARCHIVED'
+        ? 'Archived'
+        : 'Draft';
+
+    return (
+      <button
+        type="button"
+        onClick={() => handleToggleStatus(p)}
+        title="Click to switch product visibility"
+        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
+          isPublished
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+            : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+        }`}
+      >
+        {isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+        <span>{label}</span>
+      </button>
+    );
+  };
+
+  const openMobileFilterDrawer = () => {
+    setDraftCategoryFilter(categoryFilter);
+    setDraftVisibilityFilter(visibilityFilter);
+    setDraftMetalFilter(metalFilter);
+    setMobileFilterDrawerOpen(true);
+  };
+
+  const applyMobileFilters = () => {
+    setCategoryFilter(draftCategoryFilter);
+    setVisibilityFilter(draftVisibilityFilter);
+    setMetalFilter(draftMetalFilter);
+    setMobileFilterDrawerOpen(false);
+  };
+
+  const activeDropdownFilterCount =
+    (categoryFilter ? 1 : 0) +
+    (visibilityFilter ? 1 : 0) +
+    (metalFilter !== 'ALL' ? 1 : 0);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy-950">
-            Jewellery Inventory &amp; Catalogue
+          <h1 className="font-serif text-[22px] sm:text-3xl font-bold text-burgundy-950 tracking-tight">
+            Product Catalogue
           </h1>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Manage your catalogue pieces, multi-media photography, and wastage percentages.
+          <p className="text-[13px] sm:text-sm text-stone-600 mt-0.5">
+            Manage your jewellery products, stock and offers.
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-maroon-gradient text-gold-200 text-xs font-bold uppercase tracking-wider shadow-md hover:opacity-95"
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-maroon-gradient text-gold-200 text-sm sm:text-xs font-bold sm:uppercase sm:tracking-wider shadow-md hover:opacity-95 transition-opacity shrink-0 w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 text-gold-400" />
           <span>Add New Product</span>
@@ -1007,483 +1315,438 @@ export const ProductManagementPage: React.FC = () => {
       </div>
 
       {feedbackMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 rounded-xl flex items-center justify-between">
+        <div className="p-3.5 bg-emerald-50 border border-emerald-300 text-sm text-emerald-800 rounded-xl flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
-          <button type="button" onClick={() => setFeedbackMsg(null)}>
+          <button type="button" onClick={() => setFeedbackMsg(null)} aria-label="Dismiss notice">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 bg-red-50 border border-red-300 text-xs text-red-800 rounded-xl flex items-center justify-between animate-toast-enter">
+        <div className="p-3.5 bg-red-50 border border-red-300 text-sm text-red-800 rounded-xl flex items-center justify-between animate-toast-enter">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600" />
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMsg}</span>
           </div>
-          <button type="button" onClick={() => setErrorMsg(null)}>
+          <button type="button" onClick={() => setErrorMsg(null)} aria-label="Dismiss error">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Search & Filters */}
-      <div className="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="relative sm:col-span-2 lg:col-span-2">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
-          <input
-            type="text"
-            placeholder="Search by SKU or product name..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-stone-200 rounded-lg text-xs outline-none focus:border-gold-500"
-          />
+      {/* Search & Filters (Full-width Search + Compact Drawer on Mobile < lg; Full Grid on Desktop lg+) */}
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-stone-200 p-3 sm:p-5 shadow-xs sm:shadow-sm space-y-3">
+        {/* Mobile/Tablet (< lg): Full-width Search + Filter Sheet Button */}
+        <div className="flex flex-col gap-2.5 lg:hidden">
+          <div className="relative">
+            <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="admin-product-search-mobile"
+              type="text"
+              placeholder="Search by product name or SKU"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-[44px] pl-10 pr-9 border border-stone-300 rounded-xl text-sm text-stone-800 placeholder:text-stone-400 outline-none focus:border-gold-500 bg-white"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 p-1"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openMobileFilterDrawer}
+              className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-gold-500/80 bg-[#FAF6F0] text-burgundy-950 text-sm font-semibold hover:bg-gold-50 transition-colors"
+            >
+              <Filter className="w-4 h-4 text-gold-700" />
+              <span>Filter Products</span>
+              {activeDropdownFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full bg-burgundy-900 text-gold-200 text-xs font-bold">
+                  {activeDropdownFilterCount}
+                </span>
+              )}
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-burgundy-900 shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          aria-label="Filter by category"
-          className="px-3 py-2 border border-stone-200 rounded-lg text-xs outline-none focus:border-gold-500 bg-white"
-        >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat._id} value={cat._id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
+        {/* Desktop (lg+): Full Inline Search & Dropdowns */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-3.5 items-end">
+          <div className="lg:col-span-5">
+            <label
+              htmlFor="admin-product-search"
+              className="block text-xs font-semibold text-stone-700 mb-1.5"
+            >
+              Search
+            </label>
+            <div className="relative">
+              <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="admin-product-search"
+                type="text"
+                placeholder="Search by product name or SKU"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full h-[44px] pl-10 pr-9 border border-stone-300 rounded-xl text-sm text-stone-800 placeholder:text-stone-400 outline-none focus:border-gold-500 bg-white"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
 
-        <select
-          value={visibilityFilter}
-          onChange={(e) => setVisibilityFilter(e.target.value)}
-          aria-label="Filter by visibility"
-          className="px-3 py-2 border border-stone-200 rounded-lg text-xs outline-none focus:border-gold-500 bg-white"
-        >
-          <option value="">All Visibility</option>
-          <option value="PUBLISHED">Published</option>
-          <option value="DRAFT">Draft</option>
-          <option value="ARCHIVED">Archived</option>
-        </select>
+          <div className="lg:col-span-3">
+            <label
+              htmlFor="admin-product-category"
+              className="block text-xs font-semibold text-stone-700 mb-1.5"
+            >
+              Category
+            </label>
+            <select
+              id="admin-product-category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+            >
+              <option value="">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat._id} value={cat._id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <select
-          value={metalFilter}
-          onChange={(e) => setMetalFilter(e.target.value as 'ALL' | StudioMetalType)}
-          aria-label="Filter by metal collection"
-          className="px-3 py-2 border border-stone-200 rounded-lg text-xs outline-none focus:border-gold-500 bg-white"
-        >
-          <option value="ALL">All Metals</option>
-          {STUDIO_METAL_TYPES.map((metal) => (
-            <option key={metal} value={metal}>
-              {METAL_STUDIO_SPECS[metal].label}
-            </option>
-          ))}
-        </select>
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="admin-product-visibility"
+              className="block text-xs font-semibold text-stone-700 mb-1.5"
+            >
+              Status
+            </label>
+            <select
+              id="admin-product-visibility"
+              value={visibilityFilter}
+              onChange={(e) => setVisibilityFilter(e.target.value)}
+              className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+            >
+              <option value="">All Statuses</option>
+              <option value="PUBLISHED">Published</option>
+              <option value="DRAFT">Draft</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </div>
+
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="admin-product-metal"
+              className="block text-xs font-semibold text-stone-700 mb-1.5"
+            >
+              Metal
+            </label>
+            <select
+              id="admin-product-metal"
+              value={metalFilter}
+              onChange={(e) => setMetalFilter(e.target.value as 'ALL' | StudioMetalType)}
+              className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+            >
+              <option value="ALL">All Metals</option>
+              {STUDIO_METAL_TYPES.map((metal) => (
+                <option key={metal} value={metal}>
+                  {METAL_STUDIO_SPECS[metal].label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100 text-[13px] sm:text-sm">
+          <div className="text-stone-700 font-medium">
+            Showing <span className="font-bold text-burgundy-950">{products.length}</span>{' '}
+            {products.length === 1 ? 'product' : 'products'}
+            {typeof data?.meta?.total === 'number' && data.meta.total > products.length && !hasActiveFilters
+              ? ` of ${data.meta.total} total`
+              : ''}
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-burgundy-900 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Filters</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Inventory Table */}
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+      {/* Product Listing Table (Desktop lg+) / Clean Standalone Cards (Mobile/Tablet < lg) */}
+      <div className="lg:bg-white lg:rounded-2xl lg:border lg:border-stone-200 lg:shadow-sm lg:overflow-hidden">
         {/* Desktop Table View */}
         <div className="hidden lg:block overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-stone-50 border-b border-stone-200 text-stone-500 uppercase font-semibold">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#FAF6F0] border-b border-gold-300/60 text-burgundy-950/85 text-xs font-bold uppercase tracking-wider">
               <tr>
-                <th className="p-4">Order</th>
-                <th className="p-4">Piece &amp; SKU</th>
-                <th className="p-4">Category</th>
-                <th className="p-4">Purity &amp; Weights</th>
-                <th className="p-4">Wastage &amp; Stock</th>
-                <th className="p-4">Visibility</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="px-4 py-3.5 w-[100px]">Order</th>
+                <th className="px-4 py-3.5 min-w-[260px]">Product</th>
+                <th className="px-4 py-3.5 min-w-[160px]">Category</th>
+                <th className="px-4 py-3.5 min-w-[175px]">Metal &amp; Weight</th>
+                <th className="px-4 py-3.5 min-w-[180px]">Wastage &amp; Stock</th>
+                <th className="px-4 py-3.5 w-[130px]">Status</th>
+                <th className="px-5 py-3.5 w-[150px] text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-200/70">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-stone-500">
-                    Loading catalogue...
+                  <td colSpan={7} className="p-10 text-center text-stone-500 text-sm">
+                    Loading product catalogue...
                   </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-stone-500">
-                    No jewellery items matching current filters.
+                  <td colSpan={7} className="p-10 text-center text-stone-600 text-sm">
+                    No jewellery items match the current filters.
                   </td>
                 </tr>
               ) : (
-                products.map((p, index) => (
-                  <tr key={p._id} className="hover:bg-stone-50/70 transition-colors">
-                    <td className="p-4">
-                      <div className="flex items-center gap-1">
-                        <span className="font-mono font-semibold text-stone-700 w-6">
-                          {p.displayOrder ?? 0}
-                        </span>
-                        <div className="flex flex-col">
-                          <button
-                            type="button"
-                            disabled={index === 0}
-                            onClick={() => handleMoveOrder(index, -1)}
-                            className="p-0.5 text-stone-400 hover:text-burgundy-900 disabled:opacity-30"
-                            title="Move up"
-                          >
-                            <ArrowUp className="w-3 h-3" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={index === products.length - 1}
-                            onClick={() => handleMoveOrder(index, 1)}
-                            className="p-0.5 text-stone-400 hover:text-burgundy-900 disabled:opacity-30"
-                            title="Move down"
-                          >
-                            <ArrowDown className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
-                        {p.images?.[0]?.url ? (
-                          <div className="relative shrink-0">
-                            <img
-                              src={p.images[0].url}
-                              alt={p.title}
-                              className={`w-11 h-11 rounded-lg object-cover border border-gold-200 ${
-                                p.stockStatus === 'OUT_OF_STOCK' ? 'filter grayscale opacity-70' : ''
-                              }`}
-                            />
-                            {((p.images?.length || 0) + (p.videos?.length || 0)) > 1 && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-burgundy-900 text-gold-200 text-[9px] font-bold">
-                                +{((p.images?.length || 0) + (p.videos?.length || 0)) - 1}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="w-11 h-11 rounded-lg bg-stone-100 text-stone-400 border border-stone-200 flex items-center justify-center shrink-0">
-                            <ImageIcon className="w-4 h-4" />
-                          </div>
-                        )}
-                        <div>
-                          <div className="font-bold text-burgundy-950 font-serif">{p.title}</div>
-                          <div className="font-mono text-[10px] text-stone-500">
-                            {p.sku}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="p-4 text-stone-700 font-medium">
-                      <div className="space-y-1">
-                        <div>{p.category?.name || 'Uncategorized'}</div>
-                        {p.subcategory?.name && (
-                          <div className="text-[11px] text-stone-500 font-mono">
-                            ↳ {p.subcategory.name}
-                          </div>
-                        )}
-                        <div className="flex flex-wrap items-center gap-1">
-                          {p.classification && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[9px] uppercase">
-                              {p.classification.replace(/_/g, ' ')}
-                            </span>
+                products.map((p, index) => {
+                  const mediaCount = (p.images?.length || 0) + (p.videos?.length || 0);
+                  const classificationText = formatClassificationLabel(p.classification);
+
+                  return (
+                    <tr key={p._id} className="hover:bg-[#FAF6F0]/60 transition-colors align-middle">
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        {renderOrderControls(p, index)}
+                      </td>
+
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-3.5">
+                          {p.images?.[0]?.url ? (
+                            <div className="relative shrink-0">
+                              <img
+                                src={p.images[0].url}
+                                alt={p.title || p.name}
+                                className={`w-16 h-16 rounded-xl object-cover border border-gold-300/70 shadow-xs ${
+                                  p.stockStatus === 'OUT_OF_STOCK' ? 'filter grayscale opacity-70' : ''
+                                }`}
+                              />
+                              {mediaCount > 1 && (
+                                <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-burgundy-900 text-gold-200 text-[10px] font-bold leading-none shadow-xs">
+                                  +{mediaCount - 1}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="w-16 h-16 rounded-xl bg-stone-100 text-stone-400 border border-stone-200 flex items-center justify-center shrink-0">
+                              <ImageIcon className="w-5 h-5" />
+                            </div>
                           )}
-                          {p.isNewArrival && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[9px] uppercase">
-                              New
-                            </span>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[15px] text-burgundy-950 leading-snug break-words">
+                              {p.title || p.name}
+                            </div>
+                            <div className="text-xs font-medium text-stone-600 mt-1 tracking-wide">
+                              {p.sku}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-4">
+                        <div className="space-y-1">
+                          <div className="font-semibold text-sm text-burgundy-950">
+                            {p.category?.name || 'Uncategorized'}
+                          </div>
+                          {p.subcategory?.name && (
+                            <div className="text-[13px] text-stone-700">
+                              {p.subcategory.name}
+                            </div>
+                          )}
+                          {(classificationText || p.isNewArrival) && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                              {classificationText && (
+                                <span className="px-2 py-0.5 rounded-md bg-[#FAF6F0] border border-gold-300/70 text-burgundy-900 font-medium text-xs">
+                                  {classificationText}
+                                </span>
+                              )}
+                              {p.isNewArrival && (
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-xs">
+                                  New
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
-                      </div>
-                    </td>
-                    <td className="p-4 text-stone-600">
-                      <div>
-                        <span className="font-semibold text-burgundy-950">
-                          {p.metalType || p.metal?.metalType}
-                        </span>
-                        {(p.metalType || p.metal?.metalType) === 'DIAMOND' ? (
-                          <span className="text-xs text-gold-700 ml-1">
-                            {p.metalDetails?.diamondDetails?.cut ? `• ${p.metalDetails.diamondDetails.cut}` : ''}
-                            {(p.metalDetails?.diamondDetails?.caratWeight || p.stoneWeightGrams)
-                              ? ` • ${p.metalDetails?.diamondDetails?.caratWeight || p.stoneWeightGrams} ct`
-                              : ''}
-                          </span>
-                        ) : (
-                          (p.purity || p.metal?.purity) && (
-                            <span className="text-xs text-stone-600 ml-1">
-                              • {(p.metalType || p.metal?.metalType) === 'PLATINUM' && !(p.purity || p.metal?.purity || '').startsWith('Pt')
-                                ? `Pt${p.purity || p.metal?.purity}`
-                                : (p.purity || p.metal?.purity)}
-                            </span>
-                          )
-                        )}
-                      </div>
-                      {p.metal?.grossWeightGrams ? (
-                        <div className="font-mono text-[11px] text-stone-500">
-                          Gross {p.metal.grossWeightGrams}g / Net {p.metal.netWeightGrams ?? '—'}g
+                      </td>
+
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        {renderMetalPopoverTrigger(p)}
+                      </td>
+
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          {renderStockToggleButton(p)}
+                          {renderWastageStockPopoverTrigger(p)}
                         </div>
-                      ) : (
-                        <div className="text-[11px] italic text-stone-400">Weights optional</div>
-                      )}
-                    </td>
-                    <td className="p-4 text-stone-600">
-                      <div>
-                        {p.actualWastagePercent != null ? (
-                          <span className="font-mono text-[11px]">
-                            {p.offerWastagePercent != null ? (
-                              <>
-                                <span className="line-through text-stone-400 mr-1">{p.actualWastagePercent}%</span>
-                                <span className="font-bold text-burgundy-900">{p.offerWastagePercent}%</span>
-                              </>
-                            ) : (
-                              <span>{p.actualWastagePercent}%</span>
-                            )}
-                          </span>
-                        ) : (
-                          <span className="text-stone-400 italic">No wastage</span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-stone-500 font-mono">
-                        Stock: {p.stockQuantity ?? 1} pcs
-                      </div>
-                      <div className="pt-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStockStatus(p)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer ${
-                            p.stockStatus === 'OUT_OF_STOCK'
-                              ? 'bg-stone-900 text-stone-100 border border-stone-700 hover:bg-black'
-                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200'
-                          }`}
-                          title={`Click to mark ${p.stockStatus === 'OUT_OF_STOCK' ? 'In Stock' : 'Out of Stock'}`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${p.stockStatus === 'OUT_OF_STOCK' ? 'bg-red-400' : 'bg-emerald-500'}`} />
-                          <span>{p.stockStatus === 'OUT_OF_STOCK' ? 'Out of Stock' : 'In Stock'}</span>
-                        </button>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(p)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                          p.visibility === 'PUBLISHED'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {p.visibility === 'PUBLISHED' ? (
-                          <Eye className="w-3 h-3" />
-                        ) : (
-                          <EyeOff className="w-3 h-3" />
-                        )}
-                        <span>{p.visibility === 'PUBLISHED' ? 'Published' : p.visibility || 'Draft'}</span>
-                      </button>
-                    </td>
-                    <td className="p-4 text-right space-x-1 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewProduct(p)}
-                        className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-md"
-                        title="Preview storefront card"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(p)}
-                        className="p-1.5 text-burgundy-800 hover:bg-burgundy-50 rounded-md"
-                        title="Edit piece"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(p)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-md"
-                        title="Archive piece"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        {renderVisibilityButton(p)}
+                      </td>
+
+                      <td className="px-5 py-4 text-right whitespace-nowrap">
+                        {renderActionButtons(p)}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
 
-        {/* Mobile App-Style Product Cards */}
-        <div className="block lg:hidden p-3.5 space-y-3">
+        {/* Tablet & Mobile Minimal Product Cards (< lg): Compact 2-section card + bottom-sheet actions/details */}
+        <div className="block lg:hidden space-y-2.5">
           {isLoading ? (
-            <div className="p-8 text-center text-stone-500 text-xs">
-              Loading catalogue...
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
+              Loading product catalogue...
             </div>
           ) : products.length === 0 ? (
-            <div className="p-8 text-center text-stone-500 text-xs">
-              No jewellery items matching current filters.
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
+              No jewellery items match the current filters.
             </div>
           ) : (
             products.map((p, index) => {
-              const metalLabel = p.metalType || p.metal?.metalType;
-              const purityLabel = p.purity || p.metal?.purity;
+              const metalDisplay = formatMetalTitle(p.metalType || p.metal?.metalType || 'GOLD');
+              const classificationText = formatClassificationLabel(p.classification);
+              const metaLine = [
+                metalDisplay,
+                p.category?.name || 'Uncategorized',
+                classificationText,
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              const isPublished = p.visibility === 'PUBLISHED';
+              const isOut = p.stockStatus === 'OUT_OF_STOCK';
 
               return (
                 <div
                   key={p._id}
-                  className="bg-[#FCFAF6] border border-stone-200/90 rounded-xl p-3.5 space-y-3 shadow-xs"
+                  className="bg-white border border-stone-200 rounded-xl p-3 space-y-2.5 shadow-2xs"
                 >
+                  {/* Upper Section: Thumbnail, Name, SKU, Secondary Line, Three-Dot Menu */}
                   <div className="flex items-start gap-3">
-                    {/* Thumbnail */}
                     {p.images?.[0]?.url ? (
-                      <div className="relative shrink-0">
-                        <img
-                          src={p.images[0].url}
-                          alt={p.title}
-                          className={`w-14 h-14 rounded-xl object-cover border border-gold-300 shadow-xs ${
-                            p.stockStatus === 'OUT_OF_STOCK' ? 'filter grayscale opacity-70' : ''
-                          }`}
-                        />
-                        {((p.images?.length || 0) + (p.videos?.length || 0)) > 1 && (
-                          <span className="absolute -top-1.5 -right-1.5 px-1 rounded-full bg-burgundy-900 text-gold-200 text-[8px] font-bold">
-                            +{((p.images?.length || 0) + (p.videos?.length || 0)) - 1}
-                          </span>
-                        )}
-                      </div>
+                      <img
+                        src={p.images[0].url}
+                        alt={p.title || p.name}
+                        className={`w-16 h-16 rounded-xl object-cover border border-gold-300/70 shrink-0 ${
+                          isOut ? 'filter grayscale opacity-70' : ''
+                        }`}
+                      />
                     ) : (
-                      <div className="w-14 h-14 rounded-xl bg-stone-100 text-stone-400 border border-stone-200 flex items-center justify-center shrink-0">
+                      <div className="w-16 h-16 rounded-xl bg-stone-100 text-stone-400 border border-stone-200 flex items-center justify-center shrink-0">
                         <ImageIcon className="w-5 h-5" />
                       </div>
                     )}
 
-                    {/* Title & SKU & Order */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <h4 className="font-serif font-bold text-sm text-burgundy-950 leading-snug">
-                          {p.title}
-                        </h4>
-                        <div className="flex items-center gap-1 shrink-0 bg-stone-100 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-stone-700">
-                          <span>#{p.displayOrder ?? 0}</span>
-                          <div className="flex flex-col -my-0.5">
-                            <button
-                              type="button"
-                              disabled={index === 0}
-                              onClick={() => handleMoveOrder(index, -1)}
-                              className="text-stone-400 hover:text-burgundy-900 disabled:opacity-20"
-                              title="Move up"
-                            >
-                              <ArrowUp className="w-2.5 h-2.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={index === products.length - 1}
-                              onClick={() => handleMoveOrder(index, 1)}
-                              className="text-stone-400 hover:text-burgundy-900 disabled:opacity-20"
-                              title="Move down"
-                            >
-                              <ArrowDown className="w-2.5 h-2.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="font-mono text-[10px] text-stone-500 mt-0.5">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-sans font-semibold text-[14.5px] sm:text-[15px] text-burgundy-950 leading-snug whitespace-normal break-words">
+                        {p.title || p.name}
+                      </h4>
+                      <div className="text-[12px] font-medium text-stone-600 mt-0.5">
                         {p.sku}
                       </div>
-
-                      {/* Category & Subcategory */}
-                      <div className="text-[11px] text-stone-700 mt-1 flex flex-wrap items-center gap-1">
-                        <span className="font-semibold">{p.category?.name || 'Uncategorized'}</span>
-                        {p.subcategory?.name && (
-                          <span className="text-stone-500 font-mono">
-                            ↳ {p.subcategory.name}
-                          </span>
-                        )}
+                      <div className="text-[12.5px] text-stone-600 mt-0.5 leading-snug">
+                        {metaLine}
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMobileActionItem({ product: p, index })}
+                      className="w-9 h-9 -mr-1 -mt-0.5 inline-flex items-center justify-center rounded-lg text-stone-600 hover:text-burgundy-950 hover:bg-stone-100 shrink-0"
+                      aria-label={`Actions for ${p.title || p.name}`}
+                    >
+                      <MoreVertical className="w-4.5 h-4.5" />
+                    </button>
                   </div>
 
-                  {/* Metal, Classification & Stock Metadata */}
-                  <div className="pt-2 border-t border-stone-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-50 border border-amber-200 text-amber-900">
-                        {metalLabel} {purityLabel ? `• ${purityLabel}` : ''}
+                  {/* Single Subtle Divider + Lower Status & Details Row */}
+                  <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-medium ${
+                          isPublished ? 'text-emerald-700' : 'text-stone-600'
+                        }`}
+                      >
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            isPublished ? 'bg-emerald-500' : 'bg-stone-400'
+                          }`}
+                        />
+                        <span>
+                          {isPublished
+                            ? 'Published'
+                            : p.visibility === 'ARCHIVED'
+                              ? 'Archived'
+                              : 'Unpublished'}
+                        </span>
                       </span>
-                      {p.classification && (
-                        <span className="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 font-bold text-[9px] uppercase">
-                          {p.classification.replace(/_/g, ' ')}
-                        </span>
-                      )}
-                      {p.isNewArrival && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[9px] uppercase">
-                          New
-                        </span>
-                      )}
-                    </div>
 
-                    <div className="text-[10px] font-mono text-stone-500">
-                      {p.metal?.grossWeightGrams ? `Gross ${p.metal.grossWeightGrams}g` : 'Stock: ' + (p.stockQuantity ?? 1) + ' pcs'}
-                    </div>
-                  </div>
-
-                  {/* Action & Visibility Footer */}
-                  <div className="pt-2 border-t border-stone-200/60 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      {/* Stock toggle */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStockStatus(p)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
-                          p.stockStatus === 'OUT_OF_STOCK'
-                            ? 'bg-stone-900 text-stone-100 border border-stone-700'
-                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-medium ${
+                          isOut ? 'text-red-600' : 'text-emerald-700'
                         }`}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${p.stockStatus === 'OUT_OF_STOCK' ? 'bg-red-400' : 'bg-emerald-500'}`} />
-                        <span>{p.stockStatus === 'OUT_OF_STOCK' ? 'Out' : 'In Stock'}</span>
-                      </button>
-
-                      {/* Visibility toggle */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(p)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
-                          p.visibility === 'PUBLISHED'
-                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border border-amber-200'
-                        }`}
-                      >
-                        {p.visibility === 'PUBLISHED' ? <Eye className="w-2.5 h-2.5" /> : <EyeOff className="w-2.5 h-2.5" />}
-                        <span>{p.visibility === 'PUBLISHED' ? 'Live' : 'Draft'}</span>
-                      </button>
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            isOut ? 'bg-red-500' : 'bg-emerald-500'
+                          }`}
+                        />
+                        <span>{isOut ? 'Out of Stock' : 'In Stock'}</span>
+                      </span>
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewProduct(p)}
-                        className="p-1.5 text-stone-600 hover:bg-stone-100 rounded-md border border-stone-200"
-                        title="Preview storefront card"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(p)}
-                        className="p-1.5 text-burgundy-800 hover:bg-burgundy-50 rounded-md border border-burgundy-200"
-                        title="Edit piece"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(p)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-md border border-red-200"
-                        title="Archive piece"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileDetailProduct(p)}
+                      className="min-h-[34px] inline-flex items-center gap-1 px-1.5 text-[13px] font-semibold text-burgundy-900 hover:text-gold-800"
+                    >
+                      <span>Details</span>
+                    </button>
                   </div>
                 </div>
               );
@@ -1492,11 +1755,283 @@ export const ProductManagementPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Mobile Three-Dot Action Menu Bottom Sheet */}
+      {(() => {
+        if (!mobileActionItem) return null;
+        const { product: activeProd, index: activeIdx } = mobileActionItem;
+        const isPub = activeProd.visibility === 'PUBLISHED';
+        const actions: AdminSheetAction[] = [
+          {
+            key: 'view',
+            label: 'View Product',
+            icon: <Eye className="w-4 h-4" />,
+            onClick: () => setPreviewProduct(activeProd),
+          },
+          {
+            key: 'edit',
+            label: 'Edit Product',
+            icon: <Edit2 className="w-4 h-4" />,
+            onClick: () => openEditModal(activeProd),
+          },
+          {
+            key: 'up',
+            label: 'Move Up',
+            icon: <ArrowUp className="w-4 h-4" />,
+            disabled: activeIdx === 0,
+            onClick: () => handleMoveOrder(activeIdx, -1),
+          },
+          {
+            key: 'down',
+            label: 'Move Down',
+            icon: <ArrowDown className="w-4 h-4" />,
+            disabled: activeIdx === products.length - 1,
+            onClick: () => handleMoveOrder(activeIdx, 1),
+          },
+          {
+            key: 'publish',
+            label: isPub ? 'Unpublish Product' : 'Publish Product',
+            icon: isPub ? <EyeOff className="w-4 h-4" /> : <Globe className="w-4 h-4" />,
+            onClick: () => handleToggleStatus(activeProd),
+          },
+          {
+            key: 'delete',
+            label: 'Delete Product',
+            icon: <Trash2 className="w-4 h-4" />,
+            destructive: true,
+            onClick: () => handleDelete(activeProd),
+          },
+        ];
+
+        return (
+          <AdminMobileActionSheet
+            open={true}
+            onClose={() => setMobileActionItem(null)}
+            title={activeProd.title || activeProd.name || 'Product Actions'}
+            subtitle={activeProd.sku}
+            actions={actions}
+          />
+        );
+      })()}
+
+      {/* Mobile Consolidated Product Details Bottom Sheet */}
+      {(() => {
+        if (!mobileDetailProduct) return null;
+        const p = mobileDetailProduct;
+        const rawMetal = (p.metalType || p.metal?.metalType || 'GOLD').toUpperCase();
+        const metalDisplay = formatMetalTitle(rawMetal);
+        const rawPurity = (p.purity || p.metal?.purity || '').trim();
+        const purityDisplay =
+          rawMetal === 'PLATINUM' && rawPurity && !rawPurity.startsWith('Pt')
+            ? `Pt${rawPurity}`
+            : rawPurity || 'Not set';
+        const gross = p.metal?.grossWeightGrams ?? p.grossWeightGrams ?? null;
+        const net = p.metal?.netWeightGrams ?? p.netMetalWeightGrams ?? null;
+        const stone = p.stoneWeightGrams ?? null;
+        const actualW =
+          typeof p.actualWastagePercent === 'number' && Number.isFinite(p.actualWastagePercent)
+            ? formatWastageNumber(p.actualWastagePercent)
+            : 'Not set';
+        const offerW =
+          typeof p.offerWastagePercent === 'number' && Number.isFinite(p.offerWastagePercent)
+            ? formatWastageNumber(p.offerWastagePercent)
+            : 'Not set';
+        const qty = p.stockQuantity ?? 1;
+        const isOut = p.stockStatus === 'OUT_OF_STOCK';
+
+        const rows: AdminSheetDetailRow[] = [
+          { label: 'Product Code', value: p.sku || '—' },
+          { label: 'Metal Type', value: metalDisplay },
+          { label: 'Purity', value: purityDisplay },
+          { label: 'Gross Weight', value: gross && gross > 0 ? formatWeight(gross) : 'Not set' },
+          { label: 'Net Weight', value: net && net > 0 ? formatWeight(net) : 'Not set' },
+          ...(stone && Number(stone) > 0
+            ? [{ label: 'Stone Weight', value: formatWeight(Number(stone)) }]
+            : []),
+          { label: 'Actual Wastage', value: actualW },
+          { label: 'Offer Wastage', value: offerW },
+          {
+            label: 'Stock',
+            value: (
+              <span className={isOut ? 'text-red-600' : 'text-emerald-700'}>
+                {isOut ? 'Out of Stock' : 'In Stock'} ({qty} {qty === 1 ? 'pc' : 'pcs'})
+              </span>
+            ),
+          },
+          { label: 'Display Order', value: `#${p.displayOrder ?? 0}` },
+          { label: 'Category', value: p.category?.name || 'Uncategorized' },
+          ...(p.subcategory?.name ? [{ label: 'Subcategory', value: p.subcategory.name }] : []),
+          {
+            label: 'Classification',
+            value: formatClassificationLabel(p.classification) || 'Not set',
+          },
+          ...(p.huid ? [{ label: 'HUID Code', value: p.huid }] : []),
+        ];
+
+        return (
+          <AdminMobileDetailsSheet
+            open={true}
+            onClose={() => setMobileDetailProduct(null)}
+            title={p.title || p.name || 'Product Details'}
+            subtitle={`${metalDisplay} · ${p.category?.name || 'Uncategorized'}`}
+            rows={rows}
+            footer={
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = p;
+                    setMobileDetailProduct(null);
+                    handleToggleStockStatus(target);
+                  }}
+                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-semibold"
+                >
+                  {isOut ? 'Mark In Stock' : 'Mark Out of Stock'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = p;
+                    setMobileDetailProduct(null);
+                    openEditModal(target);
+                  }}
+                  className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-burgundy-900 text-gold-200 text-xs font-semibold"
+                >
+                  Edit Product
+                </button>
+              </>
+            }
+          />
+        );
+      })()}
+
+      {/* Mobile Filters Bottom Sheet */}
+      {mobileFilterDrawerOpen && (
+        <AdminModalPortal>
+          <div
+            className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMobileFilterDrawerOpen(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter product catalogue"
+              className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl border-t sm:border border-gold-400/60 shadow-2xl overflow-hidden flex flex-col max-h-[85dvh] animate-bottom-sheet"
+            >
+              <div className="bg-burgundy-900 text-gold-100 px-4 py-3.5 border-b border-gold-600/30 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4 text-gold-400" />
+                  <h3 className="font-serif font-bold text-base text-gold-100">
+                    Filter Products
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterDrawerOpen(false)}
+                  className="p-1.5 rounded-lg text-gold-300 hover:text-white hover:bg-burgundy-800"
+                  aria-label="Close filters"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-4 space-y-4 overflow-y-auto flex-1">
+                <div>
+                  <label
+                    htmlFor="mobile-admin-product-category"
+                    className="block text-xs font-semibold text-stone-700 mb-1.5"
+                  >
+                    Category
+                  </label>
+                  <select
+                    id="mobile-admin-product-category"
+                    value={draftCategoryFilter}
+                    onChange={(e) => setDraftCategoryFilter(e.target.value)}
+                    className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+                  >
+                    <option value="">All Categories</option>
+                    {categories.map((cat) => (
+                      <option key={cat._id} value={cat._id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="mobile-admin-product-visibility"
+                    className="block text-xs font-semibold text-stone-700 mb-1.5"
+                  >
+                    Status
+                  </label>
+                  <select
+                    id="mobile-admin-product-visibility"
+                    value={draftVisibilityFilter}
+                    onChange={(e) => setDraftVisibilityFilter(e.target.value)}
+                    className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+                  >
+                    <option value="">All Statuses</option>
+                    <option value="PUBLISHED">Published</option>
+                    <option value="DRAFT">Draft</option>
+                    <option value="ARCHIVED">Archived</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="mobile-admin-product-metal"
+                    className="block text-xs font-semibold text-stone-700 mb-1.5"
+                  >
+                    Metal Type
+                  </label>
+                  <select
+                    id="mobile-admin-product-metal"
+                    value={draftMetalFilter}
+                    onChange={(e) => setDraftMetalFilter(e.target.value as 'ALL' | StudioMetalType)}
+                    className="w-full h-[44px] px-3 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-gold-500 bg-white"
+                  >
+                    <option value="ALL">All Metals</option>
+                    {STUDIO_METAL_TYPES.map((metal) => (
+                      <option key={metal} value={metal}>
+                        {METAL_STUDIO_SPECS[metal].label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="p-3.5 border-t border-stone-200 bg-stone-50 flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftCategoryFilter('');
+                    setDraftVisibilityFilter('');
+                    setDraftMetalFilter('ALL');
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-sm font-semibold hover:bg-stone-100"
+                >
+                  Reset Filters
+                </button>
+                <button
+                  type="button"
+                  onClick={applyMobileFilters}
+                  className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-brand-maroon-gradient text-gold-200 text-sm font-bold shadow-sm hover:opacity-95"
+                >
+                  Apply Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </AdminModalPortal>
+      )}
+
       {/* Add / Edit Modal with Live Preview */}
       {isModalOpen && (
         <AdminModalPortal>
-          <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 overflow-y-auto animate-fade-in">
-            <div className="bg-white rounded-2xl border border-gold-400 w-full max-w-5xl overflow-hidden shadow-2xl my-auto max-h-[94vh] flex flex-col animate-modal-enter">
+          <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-sm flex items-end sm:items-start justify-center p-0 sm:p-6 overflow-y-auto animate-fade-in">
+            <div className="bg-white rounded-t-2xl sm:rounded-2xl border border-gold-400 w-full sm:max-w-5xl overflow-hidden sm:my-auto max-h-[95dvh] sm:max-h-[94vh] flex flex-col animate-modal-enter">
             <div className="bg-brand-maroon-gradient p-4 sm:p-5 text-gold-100 flex items-center justify-between shrink-0">
               <h2 className="font-serif font-bold text-lg text-gold-100">
                 {editingProduct ? `Edit Product — ${editingProduct.sku}` : 'Add New Product'}
@@ -2340,12 +2875,12 @@ export const ProductManagementPage: React.FC = () => {
                       </button>
                     </div>
 
-                    {/* Media URL Input Group: Full-width container with guaranteed uncropped Add URL button */}
-                    <div className="flex items-center gap-2 w-full">
+                    {/* Media URL Input Group: Full-width container with clean mobile stacking */}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full">
                       <select
                         value={mediaTypeInput}
                         onChange={(e) => setMediaTypeInput(e.target.value as any)}
-                        className="px-2.5 py-2 border border-stone-300 rounded-lg bg-white text-xs outline-none focus:border-gold-500 shrink-0 font-medium"
+                        className="w-full sm:w-auto px-2.5 py-2 border border-stone-300 rounded-lg bg-white text-xs outline-none focus:border-gold-500 shrink-0 font-medium"
                       >
                         <option value="IMAGE">Image URL</option>
                         <option value="VIDEO">Video URL</option>
@@ -2355,12 +2890,12 @@ export const ProductManagementPage: React.FC = () => {
                         placeholder="Or paste media URL..."
                         value={mediaUrlInput}
                         onChange={(e) => setMediaUrlInput(e.target.value)}
-                        className="flex-1 min-w-0 p-2 border border-stone-300 rounded-lg text-xs bg-white outline-none focus:border-gold-500 font-mono"
+                        className="w-full sm:flex-1 min-w-0 p-2 border border-stone-300 rounded-lg text-xs bg-white outline-none focus:border-gold-500 font-mono"
                       />
                       <button
                         type="button"
                         onClick={handleAddMediaUrl}
-                        className="px-4 py-2 bg-gold-600 text-white rounded-lg text-xs font-bold hover:bg-gold-700 shrink-0 shadow-sm whitespace-nowrap active:scale-95 transition-all"
+                        className="w-full sm:w-auto px-4 py-2 bg-gold-600 text-white rounded-lg text-xs font-bold hover:bg-gold-700 shrink-0 shadow-sm whitespace-nowrap active:scale-95 transition-all"
                       >
                         Add URL
                       </button>

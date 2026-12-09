@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calendar,
@@ -10,6 +10,9 @@ import {
   RefreshCw,
   Gem,
   Coins,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   X,
   MessageCircle,
 } from 'lucide-react';
@@ -55,10 +58,11 @@ function getBenefitIcon(text: string, index: number, className = 'w-4 h-4 text-[
     return <CalendarCheck className={className} />;
   }
 
-  // Consistent column-based defaults
+  // Consistent defaults for unmapped benefits
   if (index === 0) return <Calendar className={className} />;
   if (index === 1) return <ShieldCheck className={className} />;
-  return <Gift className={className} />;
+  if (index === 2) return <Gift className={className} />;
+  return <CheckCircle2 className={className} />;
 }
 
 export const SchemeCard: React.FC<SchemeCardProps> = ({
@@ -69,10 +73,14 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   previewMode = false,
 }) => {
   const { buildWhatsAppUrl } = useStoreWhatsApp();
+  const [showAllBenefits, setShowAllBenefits] = useState(false);
 
-  // Use ONLY benefits actually configured on the scheme - NO fake fallback array!
-  const rawBenefits = Array.isArray(scheme.benefits) ? scheme.benefits.filter(Boolean) : [];
-  const benefits = rawBenefits.slice(0, 3);
+  // Use ALL dynamic benefits configured on the scheme (no 3-item cap)
+  const benefits = Array.isArray(scheme.benefits)
+    ? scheme.benefits.map((b) => String(b || '').trim()).filter(Boolean)
+    : [];
+  const hasExtraBenefits = benefits.length > 3;
+  const visibleBenefits = hasExtraBenefits && !showAllBenefits ? benefits.slice(0, 3) : benefits;
 
   // Description text - NO fake fallback string!
   const descriptionText = (
@@ -131,11 +139,10 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         className="relative flex flex-col items-stretch rounded-2xl border border-[#E5D2B8] shadow-sm overflow-hidden w-full bg-gradient-to-b from-[#FFFDF8] via-[#FAF3E5] to-[#F4E8D3]"
       >
         {/* Scheme Image Preview */}
-        <div className="w-full h-[180px] shrink-0 relative overflow-hidden bg-stone-900 border-b border-[#E5D2B8]/80">
+        <div className="scheme-image-container w-full h-[180px] shrink-0 bg-stone-900 border-b border-[#E5D2B8]/80">
           <img
             src={schemeImage}
             alt={scheme.name}
-            className="w-full h-full object-cover object-center"
             onError={(e) => {
               (e.target as HTMLImageElement).src = '/images/schemes/sirapu-thittam.jpg';
             }}
@@ -172,9 +179,9 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           </div>
 
           {benefits.length > 0 && (
-            <div className="pt-2 border-t border-[#E8D7BF]/80">
+            <div className="pt-2 border-t border-[#E8D7BF]/80 space-y-2">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                {benefits.map((b, idx) => (
+                {visibleBenefits.map((b, idx) => (
                   <div
                     key={idx}
                     className="flex items-center gap-1.5 bg-[#F7EFE1] p-1.5 rounded-lg border border-[#E5D3BC]/80 text-[11px] text-stone-700 font-medium"
@@ -184,6 +191,24 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
                   </div>
                 ))}
               </div>
+              {hasExtraBenefits && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllBenefits((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-burgundy-900 hover:text-gold-800 transition-colors"
+                >
+                  <span>
+                    {showAllBenefits
+                      ? 'Show Less'
+                      : `View All Benefits (+${benefits.length - 3} more)`}
+                  </span>
+                  {showAllBenefits ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              )}
             </div>
           )}
 
@@ -220,9 +245,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
 
   return (
     <div
-      className={`relative flex flex-col ${
-        isReversed ? 'md:flex-row-reverse' : 'md:flex-row'
-      } items-stretch justify-between rounded-2xl sm:rounded-3xl border border-[#E5D2B8] shadow-[0_6px_28px_rgba(180,140,80,0.12)] hover:shadow-[0_12px_36px_rgba(180,140,80,0.22)] transition-all duration-300 overflow-hidden w-full group md:min-h-[340px] lg:min-h-[360px]`}
+      className="relative flex flex-col md:flex-row items-stretch rounded-2xl sm:rounded-3xl border border-[#E5D2B8] shadow-[0_6px_28px_rgba(180,140,80,0.12)] hover:shadow-[0_12px_36px_rgba(180,140,80,0.22)] transition-all duration-300 overflow-hidden w-full group md:min-h-[380px] lg:min-h-[440px]"
       style={{
         background: 'linear-gradient(180deg, #FFFDF8 0%, #FAF3E5 55%, #F4E8D3 100%)',
       }}
@@ -232,7 +255,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         <div
           className={`absolute top-0 ${
             isReversed
-              ? 'right-0 rounded-bl-2xl rounded-tr-2xl'
+              ? 'left-0 rounded-br-2xl rounded-tl-2xl md:left-auto md:right-0 md:rounded-bl-2xl md:rounded-tr-2xl md:rounded-br-none md:rounded-tl-none'
               : 'left-0 rounded-br-2xl rounded-tl-2xl'
           } bg-[#7B0D1A] text-white text-[11px] font-bold tracking-wider px-4 py-1 shadow-sm z-20 select-none`}
         >
@@ -240,11 +263,15 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         </div>
       )}
 
-      {/* 1. Main Content Section: Sized consistently and aligned */}
-      <div className="flex-1 p-6 sm:p-7 md:p-8 lg:p-9 flex flex-col justify-between h-full min-w-0">
+      {/* 1. Main Content Section: 63% width on tablet/desktop, below image on mobile */}
+      <div
+        className={`order-2 ${
+          isReversed ? 'md:order-2' : 'md:order-1'
+        } w-full md:w-[63%] p-4 sm:p-7 md:p-8 lg:p-9 flex flex-col justify-between min-w-0`}
+      >
         <div>
           {/* Scheme Title: Fully visible without distortion */}
-          <h3 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-bold text-[#38060F] leading-tight break-words">
+          <h3 className="font-serif text-[clamp(1.3rem,5.2vw,2rem)] font-bold text-[#38060F] leading-tight break-words">
             {scheme.name}
           </h3>
 
@@ -268,17 +295,17 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
 
           {/* Scheme Description: Rendered completely when present from admin/DB */}
           {descriptionText ? (
-            <p className="text-xs sm:text-sm md:text-[15px] text-stone-600 font-normal leading-relaxed mt-3 max-w-2xl">
+            <p className="text-sm md:text-[15px] text-stone-700 font-normal leading-relaxed mt-3 max-w-2xl break-words">
               {descriptionText}
             </p>
           ) : null}
         </div>
 
-        {/* 2. Benefits Strip (Rendered ONLY if benefits were actually added) */}
+        {/* 2. Benefits Strip (Rendered dynamically for all configured benefits; expandable when > 3) */}
         {benefits.length > 0 && (
-          <div className="mt-4 pt-3.5 border-t border-[#E8D7BF]/80">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-              {benefits.map((benefit, idx) => (
+          <div className="mt-4 pt-3.5 border-t border-[#E8D7BF]/80 space-y-2.5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+              {visibleBenefits.map((benefit, idx) => (
                 <div
                   key={idx}
                   className="flex items-center gap-2.5 bg-[#F7EFE1]/90 px-3 py-2 rounded-xl border border-[#E5D3BC]/90 shadow-2xs min-w-0"
@@ -290,6 +317,26 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
                 </div>
               ))}
             </div>
+            {hasExtraBenefits && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllBenefits((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#C49A3A]/60 bg-[#FAF3E5] hover:bg-[#F4E8D3] text-xs font-semibold text-[#38060F] transition-colors"
+                >
+                  <span>
+                    {showAllBenefits
+                      ? 'Show Fewer Benefits'
+                      : `View All Benefits (+${benefits.length - 3} more)`}
+                  </span>
+                  {showAllBenefits ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-[#8C6018]" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-[#8C6018]" />
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -302,7 +349,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
                   href={enquireUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
                 >
                   <span>{resolvedButtonLabel || 'Enquire Now'}</span>
                   <span className="text-sm group-hover:translate-x-1 transition-transform">→</span>
@@ -317,7 +364,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
                       description: descriptionText,
                     },
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-[#460813] hover:bg-[#600C1B] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 group active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
                 >
                   <span>{resolvedButtonLabel || 'Enquire Now'}</span>
                   <span className="text-sm group-hover:translate-x-1 transition-transform">→</span>
@@ -347,7 +394,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-md transition-all duration-200 active:scale-95 whitespace-nowrap w-full min-[480px]:w-auto text-center"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>WhatsApp Enquiry</span>
@@ -355,18 +402,20 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         </div>
       </div>
 
-      {/* 4. Scheme Image Section: Responsive width on tablets so content never clips */}
+      {/* 4. Scheme Image Section: Top on mobile (uniform aspect), 37% alternating side on tablet/desktop */}
       <div
-        className={`w-full md:w-[42%] lg:w-[45%] xl:w-[500px] h-[220px] sm:h-[260px] md:h-auto md:min-h-[340px] shrink-0 relative overflow-hidden bg-stone-900 ${
+        className={`scheme-image-container order-1 ${
+          isReversed ? 'md:order-1' : 'md:order-2'
+        } w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-auto md:w-[37%] md:h-auto md:self-stretch shrink-0 bg-stone-900 ${
           isReversed
             ? 'border-b md:border-b-0 md:border-r border-[#E5D2B8]/80'
-            : 'border-t md:border-t-0 md:border-l border-[#E5D2B8]/80'
+            : 'border-b md:border-b-0 md:border-l border-[#E5D2B8]/80'
         }`}
       >
         <img
           src={schemeImage}
           alt={scheme.name}
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+          className="group-hover:scale-105 transition-transform duration-700 ease-out"
           loading="lazy"
           onError={(e) => {
             (e.target as HTMLImageElement).src = '/images/schemes/sirapu-thittam.jpg';

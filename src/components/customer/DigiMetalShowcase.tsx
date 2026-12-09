@@ -310,8 +310,8 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
   return (
     <div className="w-full min-h-screen">
-      {/* 1. Full-Viewport Luxury Hero Section (No Outer Card Container) */}
-      <section className="relative w-full min-h-[540px] lg:min-h-[calc(100vh-72px)] flex items-center overflow-hidden bg-[#1A0307] text-gold-100 py-8 sm:py-12 lg:py-14 border-b-2 border-gold-500/30">
+      {/* 1. Full-Viewport Luxury Hero Section (Compact mobile landing; full viewport on desktop) */}
+      <section className="relative w-full lg:min-h-[calc(100dvh-var(--navbar-height))] flex items-center overflow-hidden bg-[#1A0307] text-gold-100 py-6 sm:py-12 lg:py-14 border-b-2 border-gold-500/30">
         {/* Full-bleed Background Luxury Bullion Imagery */}
         <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
           <img
@@ -344,17 +344,17 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 xl:gap-12">
             {/* Left Content Column */}
-            <div className="space-y-4 sm:space-y-6 max-w-2xl min-w-0 flex-1">
-              <ScrollReveal variant="fade-up" immediate>
+            <div className="space-y-3.5 sm:space-y-6 max-w-2xl min-w-0 flex-1">
+              <ScrollReveal variant="fade-up" immediate className="hidden sm:block">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-gold-400 bg-burgundy-950 p-0.5 shadow-luxury-gold shrink-0">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-gold-400 bg-burgundy-950 p-0.5 shadow-luxury-gold shrink-0">
                     <img
                       src="/logo.jpg"
                       alt="Sri Ramas Jewellery Crest"
                       className="w-full h-full object-cover rounded-full"
                     />
                   </div>
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-gold-400/20 text-gold-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest border border-gold-400/40 shadow-sm backdrop-blur-xs">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/20 text-gold-300 text-xs font-bold uppercase tracking-widest border border-gold-400/40 shadow-sm backdrop-blur-xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                     <span>{eyebrowText}</span>
                   </div>
@@ -363,7 +363,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
               <ScrollReveal variant="fade-up" delay={80}>
                 <h1
-                  className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-[52px] xl:text-6xl font-extrabold text-[#FCE7B2] leading-[1.16] tracking-wide break-words"
+                  className="font-serif text-[clamp(1.625rem,6.5vw,3.5rem)] font-extrabold text-[#FCE7B2] leading-[1.15] tracking-wide break-words"
                   style={{
                     textShadow:
                       '0 4px 20px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85)',
@@ -375,32 +375,37 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
 
               <ScrollReveal variant="fade-up" delay={120}>
                 <p
-                  className="text-sm sm:text-base lg:text-lg text-gold-100/90 font-light leading-relaxed max-w-xl"
+                  className="text-[14.5px] sm:text-base lg:text-lg text-gold-100/95 sm:text-gold-100/90 font-normal sm:font-light leading-relaxed max-w-xl"
                   style={{
                     textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
                   }}
                 >
-                  {descriptionText}
+                  <span className="sm:hidden">
+                    {isGold
+                      ? 'Start saving in 22K gold at your own pace and track your gold savings with ease.'
+                      : 'Save in silver at your own pace and track your savings conveniently.'}
+                  </span>
+                  <span className="hidden sm:inline">{descriptionText}</span>
                 </p>
               </ScrollReveal>
 
               {/* Action Buttons */}
               <ScrollReveal variant="fade-up" delay={160}>
-                <div className="flex flex-col min-[480px]:flex-row items-stretch min-[480px]:items-center gap-3.5 pt-2 w-full min-[480px]:w-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2 w-full sm:w-auto">
                   <AnimatedCTA
                     variant="gold"
                     href={defaultWhatsAppHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    icon={<MessageCircle className="w-4 h-4" />}
-                    className="px-7 py-3.5 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider shadow-luxury-gold text-center justify-center"
+                    icon={<MessageCircle className="w-4 h-4 shrink-0" />}
+                    className="w-full sm:w-auto min-h-[46px] px-6 sm:px-7 py-3 rounded-xl text-[13px] sm:text-sm font-bold uppercase tracking-wider shadow-luxury-gold text-center justify-center"
                   >
                     ENQUIRE ON WHATSAPP
                   </AnimatedCTA>
 
                   <Link
                     to={secondaryCtaHref}
-                    className="px-6 py-3.5 rounded-xl border-2 border-gold-400/60 bg-burgundy-950/60 hover:bg-gold-400/20 hover:border-gold-300 text-gold-200 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 backdrop-blur-xs shadow-md text-center justify-center"
+                    className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center px-6 py-3 rounded-xl border-2 border-gold-400/60 bg-burgundy-950/60 hover:bg-gold-400/20 hover:border-gold-300 text-gold-200 text-[13px] sm:text-sm font-bold uppercase tracking-wider transition-all duration-300 backdrop-blur-xs shadow-md text-center"
                   >
                     {secondaryCtaLabel} →
                   </Link>
@@ -408,23 +413,23 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
               </ScrollReveal>
             </div>
 
-            {/* Right Column: Live Rate Display Card */}
+            {/* Right Column: Compact Live Rate Display Card */}
             <ScrollReveal variant="fade-up" delay={200} className="w-full lg:w-[370px] xl:w-[400px] shrink-0">
-              <div className="bg-burgundy-950/90 backdrop-blur-md rounded-2xl border-2 border-gold-400/50 p-5 sm:p-6 lg:p-7 shadow-luxury-gold space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/25 pb-3">
+              <div className="bg-burgundy-950/90 backdrop-blur-md rounded-2xl border border-gold-400/50 sm:border-2 p-4 sm:p-6 lg:p-7 shadow-luxury-gold space-y-3 sm:space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-gold-500/25 pb-2.5 sm:pb-3">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-300">
                     <TrendingUp className="w-4 h-4 text-gold-400 shrink-0" />
-                    <span>Live Rate Display</span>
+                    <span>Live Rate</span>
                   </span>
-                  <span className="px-2.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-[11px] font-semibold text-gold-200">
+                  <span className="text-[11px] font-medium text-gold-200/90 text-right">
                     {sourceBadgeText}
                   </span>
                 </div>
 
-                <div className="space-y-1.5 py-1">
-                  <p className="text-xs sm:text-sm text-gold-200/90 font-semibold">{rateLabelText}</p>
+                <div className="space-y-1.5 py-0.5 sm:py-1">
+                  <p className="text-[12.5px] sm:text-sm text-gold-200/90 font-semibold">{rateLabelText}</p>
                   {ratesLoading ? (
-                    <div className="h-10 w-44 rounded bg-gold-400/20 animate-pulse" />
+                    <div className="h-9 sm:h-10 w-44 rounded bg-gold-400/20 animate-pulse" />
                   ) : ratesError || ratePerGramPaise <= 0 ? (
                     <div className="space-y-2 py-1">
                       <p className="text-sm font-semibold text-amber-200">
@@ -440,21 +445,21 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                       </button>
                     </div>
                   ) : isGold ? (
-                    <div className="space-y-2 pt-1">
-                      <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="font-serif text-3xl sm:text-4xl font-extrabold text-[#FCE7B2] tabular-nums tracking-tight">
+                    <div className="space-y-1.5 sm:space-y-2 pt-0.5 min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                        <span className="font-serif text-[clamp(1.5rem,6.5vw,2.25rem)] font-extrabold text-[#FCE7B2] tabular-nums tracking-tight whitespace-nowrap">
                           {formatPaiseToInr(eightGramGoldPaise)}
                         </span>
                         <span className="text-xs sm:text-sm text-gold-300 font-medium">/ 1 Pound (8g)</span>
                       </div>
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-gold-400/10 border border-gold-400/25 text-xs text-gold-200 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] sm:text-xs text-gold-200 tabular-nums">
                         <span>Per Gram ({calcConfig.purityKey}):</span>
-                        <strong className="text-[#FCE7B2]">{formatPaiseToInr(ratePerGramPaise)} / g</strong>
+                        <strong className="text-[#FCE7B2] whitespace-nowrap">{formatPaiseToInr(ratePerGramPaise)} / g</strong>
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-wrap items-baseline gap-2 pt-1">
-                      <span className="font-serif text-3xl sm:text-4xl font-extrabold text-[#FCE7B2] tabular-nums tracking-tight">
+                    <div className="flex flex-wrap items-baseline gap-2 pt-0.5 min-w-0">
+                      <span className="font-serif text-[clamp(1.5rem,6.5vw,2.25rem)] font-extrabold text-[#FCE7B2] tabular-nums tracking-tight whitespace-nowrap">
                         {formatPaiseToInr(ratePerGramPaise)}
                       </span>
                       <span className="text-xs sm:text-sm text-gold-300 font-medium">/ gram</span>
@@ -462,8 +467,8 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-gold-500/25">
-                  <p className="text-xs text-gold-300/80 leading-relaxed">
+                <div className="pt-2.5 sm:pt-3 border-t border-gold-500/25">
+                  <p className="text-[12px] sm:text-xs text-gold-200/85 leading-relaxed">
                     Advisory showroom reference. Visit showroom counter for final certified weights and confirmation.
                   </p>
                 </div>
@@ -483,22 +488,23 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
         <ScrollReveal variant="fade-up">
           <section
             aria-label={`Digi${isGold ? 'Gold' : 'Silver'} Indicative Calculator`}
-            className="bg-white rounded-2xl sm:rounded-3xl border border-gold-400/60 shadow-luxury overflow-hidden"
+            className="bg-white rounded-2xl sm:rounded-3xl border border-gold-400/60 shadow-sm sm:shadow-luxury overflow-hidden"
           >
-            <div className="bg-ivory-50 border-b border-gold-300/60 px-4 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-ivory-50 border-b border-gold-300/60 px-4 sm:px-8 py-3.5 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
               <div>
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-gold-700">
+                <span className="text-[11px] font-bold uppercase tracking-wider sm:tracking-widest text-gold-700">
                   Interactive Bullion Estimator
                 </span>
-                <h2 className="font-serif text-lg sm:text-2xl font-bold text-burgundy-950">
-                  Digi{isGold ? 'Gold' : 'Silver'} Amount &amp; Weight Calculator
+                <h2 className="font-serif text-[19px] sm:text-2xl font-bold text-burgundy-950 leading-snug">
+                  <span className="sm:hidden">{isGold ? 'Gold Savings Calculator' : 'Silver Savings Calculator'}</span>
+                  <span className="hidden sm:inline">Digi{isGold ? 'Gold' : 'Silver'} Amount &amp; Weight Calculator</span>
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={handleSwapDirection}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-gold-200 text-xs font-bold transition-colors self-start sm:self-auto shrink-0"
+                className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-burgundy-900 hover:bg-burgundy-800 text-gold-200 text-xs font-bold transition-colors shrink-0"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5 text-gold-400" />
                 <span>
@@ -509,42 +515,80 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
               </button>
             </div>
 
-            <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+            <div className="p-4 sm:p-8 space-y-4 sm:space-y-6">
+              {/* Mobile Segmented Mode Control */}
+              <div
+                role="group"
+                aria-label="Calculator input mode"
+                className="grid sm:hidden grid-cols-2 p-1 rounded-xl bg-stone-100 border border-stone-200 gap-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mode !== 'AMOUNT_TO_WEIGHT') handleSwapDirection();
+                  }}
+                  aria-pressed={mode === 'AMOUNT_TO_WEIGHT'}
+                  className={`min-h-[40px] rounded-lg text-[13px] font-semibold transition-all ${
+                    mode === 'AMOUNT_TO_WEIGHT'
+                      ? 'bg-burgundy-900 text-gold-200 shadow-xs'
+                      : 'text-stone-700 hover:text-burgundy-950'
+                  }`}
+                >
+                  Amount (₹)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mode !== 'WEIGHT_TO_AMOUNT') handleSwapDirection();
+                  }}
+                  aria-pressed={mode === 'WEIGHT_TO_AMOUNT'}
+                  className={`min-h-[40px] rounded-lg text-[13px] font-semibold transition-all ${
+                    mode === 'WEIGHT_TO_AMOUNT'
+                      ? 'bg-burgundy-900 text-gold-200 shadow-xs'
+                      : 'text-stone-700 hover:text-burgundy-950'
+                  }`}
+                >
+                  Weight (g)
+                </button>
+              </div>
+
               {/* Quick Amount Chips */}
               {quickPresets.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-stone-500 mr-1">
-                    Quick Reference:
+                <div className="space-y-1.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                  <span className="block text-[12px] sm:text-xs font-semibold text-stone-600 sm:mr-1">
+                    Quick Select
                   </span>
-                  {quickPresets.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => handleAmountChange(String(preset))}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                        mode === 'AMOUNT_TO_WEIGHT' && Number(effectiveAmountStr) === preset
-                          ? 'bg-burgundy-900 text-gold-200 border-burgundy-900'
-                          : 'bg-ivory-50 border-gold-400/60 text-burgundy-900 hover:bg-gold-100'
-                      }`}
-                    >
-                      ₹{preset.toLocaleString('en-IN')}
-                    </button>
-                  ))}
+                  <div className="grid grid-cols-2 min-[380px]:grid-cols-4 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+                    {quickPresets.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleAmountChange(String(preset))}
+                        className={`min-h-[38px] sm:min-h-0 px-2 sm:px-3 py-1.5 rounded-xl sm:rounded-full text-xs font-semibold border transition-colors text-center whitespace-nowrap ${
+                          mode === 'AMOUNT_TO_WEIGHT' && Number(effectiveAmountStr) === preset
+                            ? 'bg-burgundy-900 text-gold-200 border-burgundy-900'
+                            : 'bg-ivory-50 border-gold-400/60 text-burgundy-900 hover:bg-gold-100'
+                        }`}
+                      >
+                        ₹{preset.toLocaleString('en-IN')}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Bi-directional Inputs */}
-              <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+              <div className="grid grid-cols-1 md:grid-cols-11 gap-2.5 md:gap-4 items-center">
                 {/* INR Amount Input */}
                 <div className="md:col-span-5 space-y-1.5">
                   <label
                     htmlFor="digi-amount-input"
-                    className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+                    className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700"
                   >
-                    Indicative Amount (INR ₹)
+                    Enter Amount (₹)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-burgundy-900 font-bold text-sm">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-burgundy-900 font-bold text-base sm:text-sm">
                       ₹
                     </span>
                     <input
@@ -557,7 +601,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                           : computedResult.displayAmount
                       }
                       onChange={(e) => handleAmountChange(e.target.value)}
-                      className={`w-full pl-8 pr-4 py-3 rounded-xl border text-base font-mono font-bold outline-none transition-colors ${
+                      className={`w-full min-h-[46px] pl-8 pr-4 py-2.5 sm:py-3 rounded-xl border text-base font-mono font-bold outline-none transition-colors ${
                         mode === 'AMOUNT_TO_WEIGHT'
                           ? 'border-gold-500 bg-white text-burgundy-950 ring-2 ring-gold-300/35'
                           : 'border-stone-300 bg-stone-50 text-stone-800 focus:border-gold-500 focus:bg-white'
@@ -567,14 +611,14 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                 </div>
 
                 {/* Swap Icon Divider */}
-                <div className="md:col-span-1 flex justify-center">
+                <div className="md:col-span-1 flex justify-center py-0.5 md:py-0">
                   <button
                     type="button"
                     onClick={handleSwapDirection}
                     aria-label="Swap calculation direction"
-                    className="w-10 h-10 rounded-full border border-gold-400/70 bg-ivory-50 hover:bg-gold-100 text-burgundy-900 flex items-center justify-center transition-transform hover:scale-105"
+                    className="w-8 h-8 md:w-10 md:h-10 rounded-full border border-gold-400/70 bg-ivory-50 hover:bg-gold-100 text-burgundy-900 flex items-center justify-center transition-transform hover:scale-105"
                   >
-                    <ArrowLeftRight className="w-4 h-4" />
+                    <ArrowLeftRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   </button>
                 </div>
 
@@ -582,9 +626,9 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                 <div className="md:col-span-5 space-y-1.5">
                   <label
                     htmlFor="digi-weight-input"
-                    className="block text-xs font-bold uppercase tracking-wider text-stone-700"
+                    className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700"
                   >
-                    Equivalent {metalLabel} Weight (Grams)
+                    Equivalent {metalLabel} Weight (g)
                   </label>
                   <div className="relative">
                     <input
@@ -597,7 +641,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                           : computedResult.displayWeight
                       }
                       onChange={(e) => handleWeightChange(e.target.value)}
-                      className={`w-full pl-4 pr-10 py-3 rounded-xl border text-base font-mono font-bold outline-none transition-colors ${
+                      className={`w-full min-h-[46px] pl-4 pr-10 py-2.5 sm:py-3 rounded-xl border text-base font-mono font-bold outline-none transition-colors ${
                         mode === 'WEIGHT_TO_AMOUNT'
                           ? 'border-gold-500 bg-white text-burgundy-950 ring-2 ring-gold-300/35'
                           : 'border-stone-300 bg-stone-50 text-stone-800 focus:border-gold-500 focus:bg-white'
@@ -617,15 +661,15 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                   <span>{computedResult.error}</span>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-ivory-50 border border-gold-300/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="p-3.5 sm:p-4 rounded-xl bg-ivory-50 border border-gold-300/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
                   <div className="space-y-0.5 min-w-0">
-                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-gold-700">
-                      Indicative Estimation Result
+                    <p className="text-[11px] uppercase tracking-wider font-bold text-gold-700">
+                      Estimated Result
                     </p>
-                    <p className="font-serif text-base sm:text-lg font-bold text-burgundy-950 break-words">
+                    <p className="font-serif text-base sm:text-lg font-bold text-burgundy-950 break-words tabular-nums">
                       ₹{Number(computedResult.amountNum || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}{' '}
                       ≈{' '}
-                      <span className="text-gold-700">
+                      <span className="text-gold-800 sm:text-gold-700">
                         {computedResult.weightNum.toFixed(calcConfig.decimalPrecision)} grams
                       </span>{' '}
                       of {metalLabel}
@@ -643,7 +687,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                           <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.71 4.3 3.8 2.53 1.09 2.53.73 2.98.69.46-.04 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29" />
                         </svg>
                       }
-                      className="px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-md hover:shadow-lg transition-all text-center justify-center"
+                      className="w-full sm:w-auto min-h-[46px] px-5 py-3 rounded-xl text-[13px] sm:text-xs font-bold sm:uppercase sm:tracking-wider bg-[#25D366] hover:bg-[#20BD5A] text-white shadow-md hover:shadow-lg transition-all text-center justify-center"
                     >
                       Confirm on WhatsApp
                     </AnimatedCTA>
@@ -651,7 +695,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
                       variant="outline"
                       href={telHref}
                       icon={<Phone className="w-4 h-4 text-gold-700" />}
-                      className="px-4 py-3 rounded-xl text-xs font-semibold text-center justify-center"
+                      className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 sm:py-3 rounded-xl text-[13px] sm:text-xs font-semibold text-center justify-center"
                     >
                       Call {displayPhone}
                     </AnimatedCTA>
@@ -660,7 +704,7 @@ export const DigiMetalShowcase: React.FC<DigiMetalShowcaseProps> = ({ metal }) =
               )}
 
               {/* Advisory Disclaimer */}
-              <div className="flex items-start gap-2.5 text-[11px] text-stone-600 bg-stone-50 border border-stone-200 rounded-xl p-3.5">
+              <div className="flex items-start gap-2.5 text-[12px] sm:text-[11px] text-stone-600 bg-stone-50 border border-stone-200 rounded-xl p-3 sm:p-3.5">
                 <Info className="w-4 h-4 text-gold-700 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   <strong>Showroom Advisory Note:</strong> {disclaimerText}

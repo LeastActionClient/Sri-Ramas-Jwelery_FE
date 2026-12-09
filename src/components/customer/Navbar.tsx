@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, MessageCircle, Phone } from 'lucide-react';
 import { useStoreWhatsApp } from '@/hooks/useStoreWhatsApp';
@@ -8,6 +8,7 @@ const HERO_NAVBAR_THRESHOLD = 96;
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const headerRef = useRef<HTMLElement | null>(null);
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const [isOverHero, setIsOverHero] = useState(true);
   const { buildWhatsAppUrl } = useStoreWhatsApp();
@@ -56,6 +57,31 @@ export const Navbar: React.FC = () => {
     };
   }, [isHomePage]);
 
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const syncNavbarHeight = () => {
+      if (mobileMenuOpen) return;
+      const measured = Math.round(el.getBoundingClientRect().height);
+      if (measured > 0) {
+        document.documentElement.style.setProperty('--navbar-height', `${measured}px`);
+      }
+    };
+
+    syncNavbarHeight();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncNavbarHeight) : null;
+    ro?.observe(el);
+    el.addEventListener('transitionend', syncNavbarHeight);
+    window.addEventListener('resize', syncNavbarHeight, { passive: true });
+
+    return () => {
+      ro?.disconnect();
+      el.removeEventListener('transitionend', syncNavbarHeight);
+      window.removeEventListener('resize', syncNavbarHeight);
+    };
+  }, [mobileMenuOpen, isOverHero, isHomePage]);
+
   const isHeroOverlay = isHomePage && isOverHero && !mobileMenuOpen;
 
   const navLinks = [
@@ -70,6 +96,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header
+      ref={headerRef}
       className={`${
         isHomePage ? 'fixed top-0 left-0 right-0' : 'sticky top-0'
       } z-40 transition-all duration-300 ease-out w-full max-w-full overflow-x-clip ${
@@ -98,9 +125,9 @@ export const Navbar: React.FC = () => {
           {/* Left: Brand Identity with Official Logo */}
           <Link
             to="/"
-            className="flex items-center gap-1.5 min-[360px]:gap-2 min-[380px]:gap-2.5 sm:gap-3 group shrink sm:shrink-0 min-w-0 mr-1 xl:mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-lg"
+            className="flex items-center gap-1.5 min-[360px]:gap-2 min-[420px]:gap-2.5 sm:gap-3 group shrink sm:shrink-0 min-w-0 mr-1 xl:mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-lg"
           >
-            <div className="relative w-9 h-9 min-[360px]:w-10 min-[360px]:h-10 min-[380px]:w-11 min-[380px]:h-11 sm:w-12 sm:h-12 md:w-[52px] md:h-[52px] lg:w-[50px] lg:h-[50px] xl:w-14 xl:h-14 rounded-full overflow-hidden border-2 border-gold-400 shadow-luxury-gold group-hover:scale-105 group-hover:border-gold-300 transition-all duration-300 bg-burgundy-950 shrink-0">
+            <div className="relative w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 min-[420px]:w-11 min-[420px]:h-11 sm:w-12 sm:h-12 md:w-[52px] md:h-[52px] lg:w-[50px] lg:h-[50px] xl:w-14 xl:h-14 rounded-full overflow-hidden border-2 border-gold-400 shadow-luxury-gold group-hover:scale-105 group-hover:border-gold-300 transition-all duration-300 bg-burgundy-950 shrink-0">
               <img
                 src="/logo.jpg"
                 alt="Sri Ramas Jewellery Official Logo"
@@ -108,13 +135,13 @@ export const Navbar: React.FC = () => {
               />
             </div>
             <div className={`flex flex-col min-w-0 ${isHeroOverlay ? 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]' : ''}`}>
-              <span className="font-serif text-[10.5px] min-[360px]:text-xs min-[400px]:text-[13.5px] sm:text-base md:text-[17px] lg:text-sm xl:text-[17px] 2xl:text-lg font-bold tracking-tight min-[380px]:tracking-wide xl:tracking-wider text-gold-100 group-hover:text-gold-300 transition-colors whitespace-nowrap truncate">
+              <span className="font-serif text-[11px] min-[360px]:text-xs min-[420px]:text-[13.5px] sm:text-base md:text-[17px] lg:text-sm xl:text-[17px] 2xl:text-lg font-bold tracking-tight min-[420px]:tracking-wide xl:tracking-wider text-gold-100 group-hover:text-gold-300 transition-colors whitespace-nowrap leading-tight">
                 SRI RAMAS JEWELLERY
               </span>
-              <div className="flex items-center gap-1 min-[380px]:gap-1.5 text-[7.5px] min-[360px]:text-[8.5px] min-[380px]:text-[9.5px] sm:text-[10px] lg:text-[9px] xl:text-[10.5px] text-gold-300/85 font-medium leading-none mt-0.5 whitespace-nowrap truncate">
-                <span className="font-serif">ஸ்ரீ ரமாஸ் ஜுவல்லரி</span>
-                <span className="text-gold-600">•</span>
-                <span className="tracking-widest uppercase text-gold-400">SINCE 1987</span>
+              <div className="flex items-center gap-1 min-[420px]:gap-1.5 text-[9px] min-[360px]:text-[9.5px] sm:text-[10px] lg:text-[9px] xl:text-[10.5px] text-gold-300/90 font-medium leading-none mt-0.5 whitespace-nowrap">
+                <span className="hidden min-[420px]:inline font-serif">ஸ்ரீ ரமாஸ் ஜுவல்லரி</span>
+                <span className="hidden min-[420px]:inline text-gold-600">•</span>
+                <span className="tracking-wider uppercase text-gold-400">SINCE 1987</span>
               </div>
             </div>
           </Link>
@@ -158,10 +185,10 @@ export const Navbar: React.FC = () => {
               href={generalWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="sm:hidden inline-flex items-center gap-1 px-2 min-[360px]:px-2.5 py-1.5 rounded-full bg-gradient-to-r from-[#F4D98C] to-[#E5BC58] text-burgundy-950 font-bold text-[8.5px] min-[360px]:text-[10px] uppercase tracking-wider shadow-sm active:scale-95 transition-transform shrink-0 whitespace-nowrap"
+              className="sm:hidden inline-flex items-center justify-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-full bg-gradient-to-r from-[#F4D98C] to-[#E5BC58] text-burgundy-950 font-bold text-[10px] uppercase tracking-wide shadow-sm active:scale-95 transition-transform shrink-0 whitespace-nowrap"
               aria-label="Enquire on WhatsApp"
             >
-              <Phone className="w-2.5 h-2.5 fill-current shrink-0" />
+              <Phone className="w-3 h-3 fill-current shrink-0" />
               <span>Enquire</span>
             </a>
 
@@ -171,7 +198,7 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
-              className={`p-1.5 min-[360px]:p-2 rounded-lg text-gold-200 hover:text-gold-100 transition-all duration-200 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 shrink-0 ${
+              className={`p-2 min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-lg text-gold-200 hover:text-gold-100 transition-all duration-200 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 shrink-0 ${
                 isHeroOverlay ? 'hover:bg-burgundy-950/50' : 'hover:bg-burgundy-800'
               }`}
               aria-label="Toggle navigation"

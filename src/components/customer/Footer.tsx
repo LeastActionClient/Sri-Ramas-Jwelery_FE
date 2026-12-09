@@ -113,55 +113,55 @@ export const Footer: React.FC = () => {
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#C49A3A]/20 to-[#180306] border border-[#C49A3A]/40 group-hover:border-[#FFE28A] group-hover:bg-[#C49A3A]/25 flex items-center justify-center text-[#F5DE9C] transition-all duration-300 shadow-md">
               <Award className="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 group-hover:scale-110 text-[#FFE28A]" />
             </div>
-            <h4 className="font-serif font-bold text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
+            <h4 className="font-serif font-bold text-xs sm:text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
               Since 1987 Legacy
             </h4>
-            <p className="text-sm text-gold-300/80 leading-tight">
+            <p className="text-xs sm:text-sm text-gold-300/80 leading-tight break-words">
               Forever Committed to Purity &amp; Trust
             </p>
           </div>
 
-          <div className="group flex flex-col items-center gap-1.5 p-1">
+          <div className="group flex flex-col items-center gap-1.5 p-1 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#C49A3A]/20 to-[#180306] border border-[#C49A3A]/40 group-hover:border-[#FFE28A] group-hover:bg-[#C49A3A]/25 flex items-center justify-center text-[#F5DE9C] transition-all duration-300 shadow-md">
               <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 group-hover:scale-110 text-[#FFE28A]" />
             </div>
-            <h4 className="font-serif font-bold text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
+            <h4 className="font-serif font-bold text-xs sm:text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
               100% BIS Hallmarked
             </h4>
-            <p className="text-sm text-gold-300/80 leading-tight">
+            <p className="text-xs sm:text-sm text-gold-300/80 leading-tight break-words">
               Govt. Registered HM/C-6920329418
             </p>
           </div>
 
-          <div className="group flex flex-col items-center gap-1.5 p-1">
+          <div className="group flex flex-col items-center gap-1.5 p-1 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#C49A3A]/20 to-[#180306] border border-[#C49A3A]/40 group-hover:border-[#FFE28A] group-hover:bg-[#C49A3A]/25 flex items-center justify-center text-[#F5DE9C] transition-all duration-300 shadow-md">
               <Gem className="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 group-hover:scale-110 text-[#FFE28A]" />
             </div>
-            <h4 className="font-serif font-bold text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
+            <h4 className="font-serif font-bold text-xs sm:text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
               Certified Jewellery
             </h4>
-            <p className="text-sm text-gold-300/80 leading-tight">
+            <p className="text-xs sm:text-sm text-gold-300/80 leading-tight break-words">
               IS 1417 : 2016 Gold Quality Standards
             </p>
           </div>
 
-          <div className="group flex flex-col items-center gap-1.5 p-1">
+          <div className="group flex flex-col items-center gap-1.5 p-1 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#C49A3A]/20 to-[#180306] border border-[#C49A3A]/40 group-hover:border-[#FFE28A] group-hover:bg-[#C49A3A]/25 flex items-center justify-center text-[#F5DE9C] transition-all duration-300 shadow-md">
               <Scale className="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 group-hover:scale-110 text-[#FFE28A]" />
             </div>
-            <h4 className="font-serif font-bold text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
+            <h4 className="font-serif font-bold text-xs sm:text-sm tracking-wide text-[#F5DE9C] group-hover:text-white transition-colors">
               Honesty in Pricing
             </h4>
-            <p className="text-sm text-gold-300/80 leading-tight">
+            <p className="text-xs sm:text-sm text-gold-300/80 leading-tight break-words">
               Transparent Rates &amp; Weight Precision
             </p>
           </div>
         </StaggerReveal>
       </div>
 
-      {/* 2. Main 4-Column Footer Layout */}
-      <ScrollReveal variant="fade-up" distance={16} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-6 pr-16 sm:pr-20 lg:pr-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6 xl:gap-10">
+      {/* 2. Main 4-Column Footer Layout (bottom clearance prevents floating buttons from overlapping mobile footer actions) */}
+      <ScrollReveal variant="fade-up" distance={16} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:py-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-7 lg:gap-6 xl:gap-10">
           {/* Column 1: Brand Identity & Social Links (4 cols on lg) */}
           <div className="lg:col-span-4 space-y-3">
             <div className="flex items-center gap-3">
@@ -234,17 +234,17 @@ export const Footer: React.FC = () => {
               <div className="h-0.5 w-8 bg-gradient-to-r from-[#C49A3A] to-transparent mt-1 mb-2.5" />
             </div>
 
-            <div className="space-y-2 text-sm text-gold-200/90">
+            <div className="space-y-2.5 text-sm text-gold-200/90 min-w-0">
               {/* Clickable Full Address linking directly to Google Maps */}
               <a
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Click to open Sri Ramas Jewellery in Google Maps"
-                className="group/addr flex items-start gap-2.5 p-2 rounded-lg bg-[#24050B]/60 hover:bg-[#2E070F] border border-[#C49A3A]/30 hover:border-[#FFE28A]/60 transition-all duration-200 cursor-pointer"
+                className="group/addr flex items-start gap-2.5 p-2.5 rounded-lg bg-[#24050B]/60 hover:bg-[#2E070F] border border-[#C49A3A]/30 hover:border-[#FFE28A]/60 transition-all duration-200 cursor-pointer"
               >
                 <MapPin className="w-4 h-4 text-[#FFE28A] shrink-0 mt-0.5 group-hover/addr:scale-110 transition-transform" />
-                <div className="space-y-0.5 text-sm">
+                <div className="space-y-0.5 text-sm min-w-0">
                   <div className="flex items-center gap-1.5">
                     <strong className="text-[#FFE28A] text-sm font-semibold">Store Address:</strong>
                     <Navigation className="w-3 h-3 text-[#FFE28A] opacity-75 group-hover/addr:translate-x-0.5 transition-transform" />
@@ -261,53 +261,53 @@ export const Footer: React.FC = () => {
               </a>
 
               {/* Calling Number */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-[360px]:gap-2.5 min-w-0">
+                <div className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
                   <Phone className="w-3.5 h-3.5 text-[#FFE28A]" />
                 </div>
                 <a
                   href={`tel:${callingNumber}`}
-                  className="hover:text-[#FFE28A] text-white font-semibold text-sm tracking-wide transition-colors"
+                  className="hover:text-[#FFE28A] text-white font-semibold text-sm tracking-wide transition-colors whitespace-nowrap"
                 >
                   {displayCallingNumber}
                 </a>
               </div>
 
               {/* WhatsApp Enquiry Number */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-[360px]:gap-2.5 min-w-0">
+                <div className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 rounded-full bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center shrink-0">
                   <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
                 </div>
                 <a
                   href={showroomWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#25D366] hover:text-white font-semibold text-sm tracking-wide transition-colors inline-flex items-center gap-1.5"
+                  className="text-[#25D366] hover:text-white font-semibold text-sm tracking-wide transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   {displayWhatsAppNumber}
-                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                  <ExternalLink className="w-3.5 h-3.5 opacity-70 shrink-0" />
                 </a>
               </div>
 
-              {/* Email */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
+              {/* Email (Single unbroken line down to 320px width) */}
+              <div className="flex items-center gap-2 min-[360px]:gap-2.5 min-w-0">
+                <div className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
                   <Mail className="w-3.5 h-3.5 text-[#FFE28A]" />
                 </div>
                 <a
                   href={`mailto:${officialEmail}`}
-                  className="hover:text-[#FFE28A] text-gold-100 font-semibold text-sm break-all transition-colors"
+                  className="hover:text-[#FFE28A] text-gold-100 font-semibold text-[13px] min-[360px]:text-sm whitespace-nowrap transition-colors"
                 >
                   {officialEmail}
                 </a>
               </div>
 
               {/* Store Timings */}
-              <div className="flex items-center gap-2.5 text-gold-300/80 pt-0.5">
-                <div className="w-7 h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-[360px]:gap-2.5 text-gold-300/80 pt-0.5 min-w-0">
+                <div className="w-6 h-6 min-[360px]:w-7 min-[360px]:h-7 rounded-full bg-[#C49A3A]/15 border border-[#C49A3A]/30 flex items-center justify-center shrink-0">
                   <Clock className="w-3.5 h-3.5 text-[#FFE28A]" />
                 </div>
-                <div className="text-sm leading-tight">
+                <div className="text-sm leading-tight min-w-0">
                   <span className="text-gold-200 font-medium">9:00 AM – 9:30 PM</span>
                   <span className="text-gold-400/90 ml-1.5">(Open All Days)</span>
                 </div>
@@ -426,7 +426,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* 3. Bottom Bar: Copyright & Least Action Logo */}
-        <div className="border-t border-[#C49A3A]/25 mt-5 pt-3.5 sm:mt-6 sm:pt-4 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-gold-300/80">
+        <div className="border-t border-[#C49A3A]/25 mt-5 pt-4 sm:mt-6 sm:pt-4 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs sm:text-sm text-gold-300/85">
           <div>
             © 1987–2026 <span className="text-gold-200 font-semibold">Sri Ramas Jewellery</span>. All Rights Reserved. 18/995, South East Rampart, Thanjavur – 613001.
           </div>

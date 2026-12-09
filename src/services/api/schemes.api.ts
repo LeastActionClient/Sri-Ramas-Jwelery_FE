@@ -13,12 +13,13 @@ export function adaptScheme(raw: any): SchemePlan {
         .filter(Boolean);
 
   const benefitsText: string = raw.benefitDescription || '';
-  const benefits: string[] = Array.isArray(raw.benefits) && raw.benefits.length > 0
-    ? raw.benefits.map((line: string) => String(line).trim()).filter(Boolean)
-    : benefitsText
-        .split('\n')
-        .map((line: string) => line.trim())
-        .filter(Boolean);
+  const benefits: string[] =
+    Array.isArray(raw.benefits) && (raw.benefits.length > 0 || !benefitsText.trim())
+      ? raw.benefits.map((line: string) => String(line).trim()).filter(Boolean)
+      : benefitsText
+          .split(/\r?\n|•/)
+          .map((line: string) => line.trim())
+          .filter(Boolean);
 
   const minPaise = raw.minMonthlyAmountPaise ?? raw.minimumMonthlyAmountPaise;
   const parsedTenure =
