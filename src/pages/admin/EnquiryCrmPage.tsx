@@ -6,12 +6,19 @@ import {
   Phone,
   X,
   MessageSquare,
+  MoreVertical,
+  Eye,
+  CheckCircle2,
 } from 'lucide-react';
 import { enquiriesApi, EnquiryFilterParams } from '@/services/api/enquiries.api';
 import { Enquiry, EnquiryStatus, EnquiryType } from '@/types';
 import { formatDateTime, getRelativeTime } from '@/utils/date';
 import { getAdminCustomerWhatsAppUrl } from '@/utils/whatsapp';
 import { AdminModalPortal } from '@/components/admin/AdminModalPortal';
+import {
+  AdminMobileActionSheet,
+  AdminSheetAction,
+} from '@/components/admin/AdminMobileSheet';
 
 const formatEnquiryTypeLabel = (type?: string): string => {
   switch (type) {
@@ -38,6 +45,7 @@ export const EnquiryCrmPage: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<string>('');
   const [search, setSearch] = useState<string>('');
   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
+  const [mobileActionEnquiry, setMobileActionEnquiry] = useState<Enquiry | null>(null);
   const [newNote, setNewNote] = useState<string>('');
   const [isAddingNote, setIsAddingNote] = useState<boolean>(false);
 
@@ -98,21 +106,21 @@ export const EnquiryCrmPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-burgundy-950">
+          <h1 className="font-serif text-[22px] sm:text-3xl font-bold text-burgundy-950">
             Customer Enquiry CRM
           </h1>
-          <p className="text-xs text-stone-500 mt-0.5">
-            Manage inbound customer leads, track follow-up timelines, and connect via WhatsApp.
+          <p className="text-[13px] sm:text-sm text-stone-600 mt-0.5">
+            Manage customer leads, follow-ups, and WhatsApp responses.
           </p>
         </div>
 
         <button
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 text-stone-800 text-xs font-semibold hover:bg-stone-50 shadow-sm"
+          className="min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 text-stone-800 text-[13px] font-semibold hover:bg-stone-50 shadow-xs w-full sm:w-auto"
         >
           <Download className="w-4 h-4 text-stone-600" />
           <span>Export Enquiries to CSV</span>
@@ -120,24 +128,24 @@ export const EnquiryCrmPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm flex flex-col lg:flex-row gap-3">
+      <div className="bg-white p-3 sm:p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col lg:flex-row gap-2.5 sm:gap-3">
         <div className="relative flex-1 min-w-0">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
+          <Search className="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by customer name, phone, or reference number..."
-            className="w-full pl-9 pr-3 py-2 border border-stone-300 rounded-lg text-xs outline-none focus:border-gold-500"
+            placeholder="Search by customer name, phone, or ref..."
+            className="w-full h-[44px] pl-10 pr-3 border border-stone-300 rounded-xl text-sm outline-none focus:border-gold-500"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:flex gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter enquiries by status"
-            className="px-3 py-2 border border-stone-300 rounded-lg text-xs outline-none bg-white text-stone-800"
+            className="w-full sm:w-auto h-[42px] px-3 border border-stone-300 rounded-xl text-[13px] outline-none bg-white text-stone-800 font-medium"
           >
             <option value="">All Statuses</option>
             <option value="NEW">NEW</option>
@@ -151,7 +159,7 @@ export const EnquiryCrmPage: React.FC = () => {
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter enquiries by type"
-            className="px-3 py-2 border border-stone-300 rounded-lg text-xs outline-none bg-white text-stone-800"
+            className="w-full sm:w-auto h-[42px] px-3 border border-stone-300 rounded-xl text-[13px] outline-none bg-white text-stone-800 font-medium"
           >
             <option value="">All Types</option>
             <option value="PRODUCT">Product</option>
@@ -163,8 +171,8 @@ export const EnquiryCrmPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Enquiries Table */}
-      <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+      {/* Enquiries Table (Desktop md+) / Standalone Mobile Cards (< md) */}
+      <div className="md:bg-white md:rounded-2xl md:border md:border-stone-200 md:shadow-sm md:overflow-hidden">
         {/* Desktop Table Presentation */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -293,118 +301,176 @@ export const EnquiryCrmPage: React.FC = () => {
           </table>
         </div>
 
-        {/* Mobile App-Style Enquiry Cards */}
-        <div className="block md:hidden p-3.5 space-y-3">
+        {/* Minimal Mobile App-Style Enquiry Cards (< md): Compact 2-section card + 3-dot sheet */}
+        <div className="block md:hidden space-y-2.5">
           {isLoading ? (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               Loading customer leads...
             </div>
           ) : enquiries.length > 0 ? (
             enquiries.map((enquiry) => {
               const targetPhone = (enquiry as any).customerMobile || enquiry.customerPhone;
-              const chatUrl = getAdminCustomerWhatsAppUrl({
-                customerPhone: targetPhone,
-                customerName: enquiry.customerName,
-                enquiryNumber: enquiry.enquiryNumber,
-                enquiryType: enquiry.enquiryType,
-              });
+              const statusDotClass =
+                enquiry.status === 'RESOLVED'
+                  ? 'bg-emerald-500'
+                  : enquiry.status === 'CONTACTED' || enquiry.status === 'IN_PROGRESS'
+                    ? 'bg-amber-500'
+                    : enquiry.status === 'NEW'
+                      ? 'bg-blue-500'
+                      : 'bg-stone-400';
+              const statusTextClass =
+                enquiry.status === 'RESOLVED'
+                  ? 'text-emerald-700'
+                  : enquiry.status === 'CONTACTED' || enquiry.status === 'IN_PROGRESS'
+                    ? 'text-amber-700'
+                    : enquiry.status === 'NEW'
+                      ? 'text-blue-700'
+                      : 'text-stone-600';
+              const subParts = [
+                enquiry.enquiryNumber,
+                formatEnquiryTypeLabel(enquiry.enquiryType),
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              const contactLine = [targetPhone || 'No phone', enquiry.city, getRelativeTime(enquiry.createdAt)]
+                .filter(Boolean)
+                .join(' · ');
 
               return (
                 <div
                   key={enquiry._id}
                   onClick={() => setSelectedEnquiry(enquiry)}
-                  className="bg-[#FCFAF6] border border-stone-200/90 rounded-xl p-3.5 space-y-3 shadow-xs cursor-pointer hover:border-gold-400 transition-colors"
+                  className="bg-white border border-stone-200 rounded-xl p-3 space-y-2.5 shadow-2xs cursor-pointer hover:border-gold-400 transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-xs text-burgundy-900 break-all">
-                      {enquiry.enquiryNumber}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-stone-100 font-bold text-[9px] uppercase text-stone-700">
-                      {formatEnquiryTypeLabel(enquiry.enquiryType)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="font-bold text-sm text-stone-900 block">
-                      {enquiry.customerName}
-                    </span>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-stone-500 font-mono">
-                        📞 {targetPhone || '—'}
-                      </span>
-                      {enquiry.city && (
-                        <span className="text-[10px] text-stone-400">
-                          📍 {enquiry.city}
-                        </span>
-                      )}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-sans font-semibold text-[15px] text-burgundy-950 leading-snug break-words">
+                        {enquiry.customerName}
+                      </h4>
+                      <div className="text-[12px] font-medium text-stone-600 mt-0.5">
+                        {subParts}
+                      </div>
+                      <div className="text-[12.5px] text-stone-600 mt-0.5">
+                        {contactLine}
+                      </div>
                     </div>
 
-                    {(enquiry.productName || enquiry.product?.title || enquiry.productSku || enquiry.product?.sku) && (
-                      <div className="text-[11px] text-burgundy-900 font-medium truncate mt-1 bg-burgundy-50/70 p-1.5 rounded-lg border border-gold-200/60">
-                        <span>Piece: {enquiry.productName || enquiry.product?.title}</span>
-                        {(enquiry.productSku || enquiry.product?.sku) && (
-                          <span className="text-[10px] text-stone-500 font-mono block">
-                            SKU: {enquiry.productSku || enquiry.product?.sku}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Channel & Timestamp */}
-                  <div className="flex items-center justify-between text-[11px] text-stone-500 pt-1 border-t border-stone-200/60">
-                    <span className="font-medium text-stone-600">
-                      Via {enquiry.preferredContactMethod || 'WHATSAPP'}
-                    </span>
-                    <span>{getRelativeTime(enquiry.createdAt)}</span>
-                  </div>
-
-                  {/* Status Dropdown and WhatsApp Action */}
-                  <div className="pt-2 border-t border-stone-200/60 flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
-                    <select
-                      value={enquiry.status}
-                      onChange={(e) => handleStatusChange(enquiry._id, e.target.value as EnquiryStatus)}
-                      className={`text-[10px] font-bold px-2 py-1 rounded-md border outline-none ${
-                        enquiry.status === 'NEW'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : enquiry.status === 'CONTACTED'
-                          ? 'bg-amber-50 text-amber-700 border-amber-200'
-                          : enquiry.status === 'RESOLVED'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-stone-50 text-stone-700 border-stone-200'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMobileActionEnquiry(enquiry);
+                      }}
+                      className="w-9 h-9 -mr-1 -mt-0.5 inline-flex items-center justify-center rounded-lg text-stone-600 hover:text-burgundy-950 hover:bg-stone-100 shrink-0"
+                      aria-label={`Actions for ${enquiry.customerName}`}
                     >
-                      <option value="NEW">NEW</option>
-                      <option value="CONTACTED">CONTACTED</option>
-                      <option value="IN_PROGRESS">IN PROGRESS</option>
-                      <option value="RESOLVED">RESOLVED</option>
-                      <option value="CLOSED">CLOSED</option>
-                    </select>
+                      <MoreVertical className="w-4.5 h-4.5" />
+                    </button>
+                  </div>
 
-                    {chatUrl ? (
-                      <a
-                        href={chatUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[10px] shadow-xs"
-                      >
-                        <MessageSquare className="w-3 h-3" />
-                        <span>WhatsApp</span>
-                      </a>
-                    ) : (
-                      <span className="text-[10px] text-stone-400 italic">No WhatsApp</span>
-                    )}
+                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 text-[12.5px]">
+                    <span className={`inline-flex items-center gap-1.5 font-medium ${statusTextClass}`}>
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${statusDotClass}`} />
+                      <span>{enquiry.status.replace(/_/g, ' ')}</span>
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedEnquiry(enquiry);
+                      }}
+                      className="min-h-[34px] inline-flex items-center gap-1 px-1.5 text-[13px] font-semibold text-burgundy-900 hover:text-gold-800"
+                    >
+                      <span>Details</span>
+                    </button>
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               No matching enquiries found.
             </div>
           )}
         </div>
       </div>
+
+      {/* Mobile Three-Dot Enquiry Action Menu Bottom Sheet */}
+      {(() => {
+        if (!mobileActionEnquiry) return null;
+        const eq = mobileActionEnquiry;
+        const targetPhone = (eq as any).customerMobile || eq.customerPhone;
+        const chatUrl = getAdminCustomerWhatsAppUrl({
+          customerPhone: targetPhone,
+          customerName: eq.customerName,
+          enquiryNumber: eq.enquiryNumber,
+          enquiryType: eq.enquiryType,
+        });
+
+        const actions: AdminSheetAction[] = [
+          {
+            key: 'view',
+            label: 'View Enquiry Details',
+            icon: <Eye className="w-4 h-4" />,
+            onClick: () => setSelectedEnquiry(eq),
+          },
+          ...(targetPhone
+            ? [
+                {
+                  key: 'call',
+                  label: `Call ${targetPhone}`,
+                  icon: <Phone className="w-4 h-4" />,
+                  onClick: () => {
+                    window.location.href = `tel:${targetPhone}`;
+                  },
+                },
+              ]
+            : []),
+          ...(chatUrl
+            ? [
+                {
+                  key: 'whatsapp',
+                  label: 'Reply on WhatsApp',
+                  icon: <MessageSquare className="w-4 h-4" />,
+                  onClick: () => {
+                    window.open(chatUrl, '_blank', 'noopener,noreferrer');
+                  },
+                },
+              ]
+            : []),
+          ...(eq.status !== 'CONTACTED'
+            ? [
+                {
+                  key: 'contacted',
+                  label: 'Mark Contacted',
+                  icon: <CheckCircle2 className="w-4 h-4" />,
+                  onClick: () => handleStatusChange(eq._id, 'CONTACTED'),
+                },
+              ]
+            : []),
+          ...(eq.status !== 'RESOLVED'
+            ? [
+                {
+                  key: 'resolved',
+                  label: 'Mark Resolved',
+                  icon: <CheckCircle2 className="w-4 h-4" />,
+                  onClick: () => handleStatusChange(eq._id, 'RESOLVED'),
+                },
+              ]
+            : []),
+        ];
+
+        return (
+          <AdminMobileActionSheet
+            open={true}
+            onClose={() => setMobileActionEnquiry(null)}
+            title={eq.customerName}
+            subtitle={`${eq.enquiryNumber} · ${formatEnquiryTypeLabel(eq.enquiryType)}`}
+            actions={actions}
+          />
+        );
+      })()}
 
       {/* Enquiry Detail Drawer */}
       {selectedEnquiry && (
@@ -453,7 +519,7 @@ export const EnquiryCrmPage: React.FC = () => {
                   {/* Customer Details */}
                   <div className="space-y-3 border-b border-stone-200 pb-4">
                     <span className="font-bold text-stone-900 uppercase block">Customer Information</span>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <span className="text-stone-400 block">Name</span>
                         <span className="font-bold text-stone-900">{selectedEnquiry.customerName}</span>

@@ -101,7 +101,7 @@ const ShowroomCard: React.FC<{
         </div>
 
         {/* Showroom Details Content Layer (Expanded Card Size & High-Visibility Content) */}
-        <div className="relative z-10 p-5 sm:p-8 lg:p-12 xl:p-14 flex flex-col justify-between gap-6 sm:gap-8 min-h-[320px] sm:min-h-[380px] lg:min-h-[440px]">
+        <div className="relative z-10 p-4 sm:p-8 lg:p-12 xl:p-14 flex flex-col justify-between gap-6 sm:gap-8 min-h-[320px] sm:min-h-[380px] lg:min-h-[440px]">
           <div className="space-y-5 max-w-3xl">
             {/* Showroom Location / City Badge (100% High Visibility Solid Pill) */}
             <div className="flex flex-wrap items-center gap-3">
@@ -178,7 +178,7 @@ const ShowroomCard: React.FC<{
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl border-2 border-[#E5C775] hover:border-[#FFF1C2] bg-[#1A0307]/80 hover:bg-[#C49A3A]/25 text-[#FFE8A3] hover:text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C775]"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-7 py-3 sm:py-3.5 rounded-xl border-2 border-[#E5C775] hover:border-[#FFF1C2] bg-[#1A0307]/80 hover:bg-[#C49A3A]/25 text-[#FFE8A3] hover:text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C775]"
             >
               <ExternalLink className="w-4 h-4 text-[#E5C775] shrink-0" />
               <span>Get Directions (Google Maps)</span>
@@ -188,7 +188,7 @@ const ShowroomCard: React.FC<{
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_6px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] border border-emerald-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] shadow-[0_6px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] border border-emerald-400/40 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -411,7 +411,7 @@ export const HomePage: React.FC = () => {
       <section
         ref={heroContainerRef}
         id="hero-section"
-        className="relative overflow-hidden bg-burgundy-950 text-gold-100 border-b-2 border-gold-600/40 min-h-[82svh] sm:min-h-[600px] md:min-h-[640px] lg:min-h-[680px] xl:h-screen pt-24 pb-12 sm:pt-28 sm:pb-14 lg:pt-28 lg:pb-10 flex items-center justify-center w-full max-w-full"
+        className="relative overflow-hidden bg-burgundy-950 text-gold-100 border-b-2 border-gold-600/40 min-h-[100svh] supports-[height:100dvh]:min-h-[100dvh] pt-20 pb-8 sm:pt-24 sm:pb-12 lg:pt-24 lg:pb-10 flex items-center justify-center w-full max-w-full"
       >
         <div className="hero-bg-layer absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
           <div className="hero-bg-parallax w-full h-full">
@@ -421,29 +421,30 @@ export const HomePage: React.FC = () => {
               loop
               muted
               playsInline
-              className="w-full h-full object-cover object-center scale-100 sm:scale-105 lg:scale-105 xl:scale-[1.18] brightness-[1.06] contrast-[1.04]"
+              className="w-full h-full object-cover object-[center_35%] sm:object-center scale-100 sm:scale-[1.03] lg:scale-[1.04] brightness-[1.06] contrast-[1.04]"
             />
           </div>
-          {/* 
+          {/*
             Mobile-optimized gradient:
-            - On mobile (< lg): Soft vertical gradient (dark at bottom for text legibility, clear & luminous at center/top for video visibility)
+            - On mobile (< lg): Soft vertical gradient (dark at bottom/center for full text legibility, luminous at top for video visibility)
             - On desktop (>= lg): Horizontal gradient protecting text on the left while showcasing jewellery on the right
           */}
-          <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950/95 via-burgundy-950/35 to-black/25 lg:bg-gradient-to-r lg:from-burgundy-950/92 lg:via-burgundy-950/60 lg:to-burgundy-950/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950/95 via-burgundy-950/55 to-black/30 lg:bg-gradient-to-r lg:from-burgundy-950/92 lg:via-burgundy-950/60 lg:to-burgundy-950/35" />
         </div>
 
         <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
           <div className="flex items-center">
             {/* Hero Campaign Headline & Trust Actions */}
-            <div className="max-w-2xl space-y-3 sm:space-y-5 text-center lg:text-left mx-auto lg:mx-0">
-              <div className="hero-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-burgundy-950/70 border border-gold-400/40 backdrop-blur-md shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-400" />
-                <span className="text-[9px] sm:text-[11px] font-serif uppercase tracking-[0.2em] text-gold-300 font-medium">
-                  Heritage South Indian Jewellery • Estd. 1987
+            <div className="max-w-2xl space-y-3 sm:space-y-5 text-center lg:text-left mx-auto lg:mx-0 w-full">
+              <div className="hero-badge inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-burgundy-950/75 border border-gold-400/45 backdrop-blur-md shadow-sm max-w-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
+                <span className="text-[11px] sm:text-xs font-serif sm:uppercase sm:tracking-[0.2em] text-gold-300 font-medium leading-snug">
+                  <span className="sm:hidden">South Indian Jewellery · Since 1987</span>
+                  <span className="hidden sm:inline">Heritage South Indian Jewellery • Estd. 1987</span>
                 </span>
               </div>
 
-              <h1 className="font-serif text-2xl sm:text-4xl lg:text-5xl xl:text-[52px] font-extrabold tracking-wide text-gold-100 leading-tight sm:leading-[1.16] drop-shadow-lg">
+              <h1 className="font-serif text-[clamp(1.625rem,6.5vw,3.25rem)] font-extrabold tracking-wide text-gold-100 leading-[1.15] drop-shadow-lg">
                 <span className="block overflow-hidden">
                   <span className="hero-headline-line block">Purity in Every Grain.</span>
                 </span>
@@ -454,17 +455,22 @@ export const HomePage: React.FC = () => {
                 </span>
               </h1>
 
-              <p className="hero-desc text-[11px] sm:text-sm lg:text-base text-gold-100/90 max-w-lg font-light leading-relaxed mx-auto lg:mx-0 drop-shadow-md line-clamp-2 sm:line-clamp-none">
-                Welcome to Sri Ramas Jewellery. Celebrating 40+ years of royal South Indian craftsmanship, BIS 916 Hallmarked bridal gold, exquisite temple jewellery, and certified diamonds.
+              <p className="hero-desc text-[14.5px] sm:text-base lg:text-[17px] text-gold-100/95 max-w-xl font-normal leading-relaxed mx-auto lg:mx-0 drop-shadow-md">
+                <span className="sm:hidden">
+                  Timeless South Indian jewellery, crafted with purity and trusted since 1987.
+                </span>
+                <span className="hidden sm:inline">
+                  Welcome to Sri Ramas Jewellery. Celebrating 40+ years of royal South Indian craftsmanship, BIS 916 Hallmarked bridal gold, exquisite temple jewellery, and certified diamonds.
+                </span>
               </p>
 
-              <div className="flex flex-col min-[480px]:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-1 w-full">
+              <div className="flex flex-col min-[480px]:flex-row items-stretch min-[480px]:items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-1 w-full">
                 <div className="hero-cta-item w-full min-[480px]:w-auto">
                   <AnimatedCTA
                     to="/products"
                     variant="gold"
-                    icon={<ArrowRight className="w-4 h-4" />}
-                    className="w-full min-[480px]:w-auto justify-center px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider font-bold shadow-luxury-gold"
+                    icon={<ArrowRight className="w-4 h-4 shrink-0" />}
+                    className="w-full min-[480px]:w-auto min-h-[46px] sm:min-h-[48px] justify-center px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl text-[13px] sm:text-sm uppercase tracking-wider font-bold shadow-luxury-gold whitespace-nowrap"
                   >
                     <span>Explore Collections</span>
                   </AnimatedCTA>
@@ -475,7 +481,7 @@ export const HomePage: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Connect with Sri Ramas Jewellery WhatsApp Advisor"
-                    className="group w-full min-[480px]:w-auto inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,211,102,0.38)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.52)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 border border-emerald-400/50 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="group w-full min-[480px]:w-auto min-h-[46px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-[13px] sm:text-sm tracking-wide shadow-[0_8px_24px_rgba(37,211,102,0.38)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.52)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 border border-emerald-400/50 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 whitespace-nowrap"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -490,8 +496,21 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Staggered Trust Indicators */}
-              <div className="pt-2.5 sm:pt-4 border-t border-gold-400/20 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1.5 text-[10px] sm:text-xs text-gold-200/90">
+              {/* Mobile Essential Trust Indicator Row */}
+              <div className="pt-2.5 border-t border-gold-400/20 flex sm:hidden items-center justify-center gap-3 text-xs text-gold-200/95">
+                <div className="hero-trust-item inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-gold-400 shrink-0" />
+                  <span>BIS 916 Hallmarked</span>
+                </div>
+                <span aria-hidden="true" className="text-gold-400/60">·</span>
+                <div className="hero-trust-item inline-flex items-center gap-1.5">
+                  <Award className="w-3.5 h-3.5 text-gold-400 shrink-0" />
+                  <span>Since 1987</span>
+                </div>
+              </div>
+
+              {/* Tablet & Desktop Trust Indicators */}
+              <div className="pt-4 border-t border-gold-400/20 hidden sm:flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-1.5 text-xs text-gold-200/95">
                 <div className="hero-trust-item inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                   <span>BIS 916 HUID Hallmarked</span>
@@ -500,9 +519,9 @@ export const HomePage: React.FC = () => {
                   <Award className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                   <span>40+ Years Craftsmanship</span>
                 </div>
-                <div className="hero-trust-item hidden min-[400px]:inline-flex sm:inline-flex items-center gap-1.5">
+                <div className="hero-trust-item inline-flex items-center gap-1.5">
                   <Gem className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                  <span>In-Showroom Certified Diamonds</span>
+                  <span>Certified Diamonds</span>
                 </div>
               </div>
             </div>
@@ -564,20 +583,20 @@ export const HomePage: React.FC = () => {
         />
 
         {/* Inner Content Container: Full width on mobile, balanced spacing on tablet & desktop */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-16 xl:px-20 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-16 xl:px-20 space-y-5 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4">
             <AnimatedHeading
               kicker="Masterpiece Showcase"
               title="Curated Featured Pieces"
               showRule
               kickerClassName="text-gold-700 tracking-[0.22em]"
-              titleClassName="text-3xl font-bold text-burgundy-950 mt-1"
+              titleClassName="text-[clamp(1.45rem,5.8vw,1.875rem)] font-bold text-burgundy-950 mt-1"
             />
             <AnimatedCTA
               to="/products"
               variant="outline"
               icon={<ArrowRight className="w-4 h-4 text-gold-600" />}
-              className="text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full border-gold-500/70 shrink-0"
+              className="text-xs font-bold uppercase tracking-wider px-4 py-2.5 min-h-[42px] rounded-full border-gold-500/70 shrink-0 self-start sm:self-auto"
             >
               <span>Browse All Pieces</span>
             </AnimatedCTA>
@@ -628,8 +647,8 @@ export const HomePage: React.FC = () => {
               <div key={idx} className="bg-white rounded-xl overflow-hidden border border-gold-200">
                 <div className="aspect-square bg-[#E9D7B7]/60" />
                 <div className="p-4 space-y-3">
-                  <div className="h-3 bg-stone-200 rounded w-1/2" />
                   <div className="h-4 bg-stone-200 rounded w-4/5" />
+                  <div className="h-3 bg-stone-200 rounded w-3/5" />
                   <div className="h-8 bg-stone-200 rounded w-full" />
                 </div>
               </div>
@@ -653,6 +672,7 @@ export const HomePage: React.FC = () => {
           <StaggerReveal
             key={selectedCategoryId}
             staggerMs={55}
+            itemClassName="h-full"
             className={`grid gap-4 sm:gap-6 ${
               visibleFeaturedProducts.length <= 2
                 ? 'grid-cols-1 min-[480px]:grid-cols-2 max-w-2xl mx-auto'
@@ -733,13 +753,13 @@ export const HomePage: React.FC = () => {
             </ScrollReveal>
 
             {/* Right: Static Description & Craftsmanship Details (7 cols on lg) */}
-            <ScrollReveal variant="slide-right" distance={20} delay={80} className="lg:col-span-7 space-y-6">
+            <ScrollReveal variant="slide-right" distance={20} delay={80} className="lg:col-span-7 space-y-5 sm:space-y-6">
               <div className="space-y-3">
-                <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-burgundy-950 tracking-tight leading-tight">
+                <h2 className="font-serif text-[clamp(1.5rem,5.8vw,2.75rem)] font-extrabold text-burgundy-950 tracking-tight leading-tight">
                   Sacred Temple Jewellery &amp; Bridal Grandeur
                 </h2>
 
-                <div className="space-y-3.5 text-stone-700 text-xs sm:text-sm md:text-base leading-relaxed font-light pt-1">
+                <div className="space-y-3.5 text-stone-700 text-sm md:text-base leading-relaxed font-normal pt-1">
                   <p>
                     Hand-chiseled by generational goldsmiths, Sri Ramas Jewellery's temple bridal collection reinterprets the sacred grandeur of South Indian temple architecture. Every Kasu necklace, divine Lakshmi pendant, and nakshi bangle carries the resonance of timeless tradition and spiritual prosperity.
                   </p>
@@ -826,11 +846,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 6. SAVINGS SCHEME & DIGIGOLD VALUE SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
           {/* Left Card — Savings Scheme (Deep Burgundy & Antique Gold) */}
           <ScrollReveal variant="fade-up" distance={20} className="h-full">
-            <div className="group/scheme h-full relative overflow-hidden bg-brand-maroon-gradient text-gold-100 p-8 sm:p-10 rounded-2xl border border-[#C69B3D]/55 hover:border-[#E4CB75]/80 shadow-luxury hover:shadow-[0_18px_40px_-12px_rgba(51,4,14,0.45)] hover:-translate-y-1 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between space-y-6">
+            <div className="group/scheme h-full relative overflow-hidden bg-brand-maroon-gradient text-gold-100 p-4 sm:p-8 lg:p-10 rounded-2xl border border-[#C69B3D]/55 hover:border-[#E4CB75]/80 shadow-luxury hover:shadow-[0_18px_40px_-12px_rgba(51,4,14,0.45)] hover:-translate-y-1 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between space-y-5 sm:space-y-6">
               {/* Subtle Antique-Gold Ornamental Corner Halo */}
               <div
                 className="absolute -right-16 -top-16 w-64 h-64 rounded-full border border-[#D4AF37]/20 group-hover/scheme:scale-105 transition-transform duration-700 pointer-events-none"
@@ -929,7 +949,7 @@ export const HomePage: React.FC = () => {
 
           {/* Right Card — DigiGold & DigiSilver Guidance (Premium Ivory + Subtle Bullion Visual) */}
           <ScrollReveal variant="fade-up" delay={110} distance={20} className="h-full">
-            <div className="group/digi h-full relative overflow-hidden bg-gradient-to-br from-[#FCF7EC] via-[#FFFDF8] to-[#F5E7C9] p-8 sm:p-10 rounded-2xl border border-[#C69B3D]/60 hover:border-[#A87D24] shadow-luxury hover:shadow-[0_18px_40px_-12px_rgba(164,121,43,0.22)] hover:-translate-y-1 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between space-y-6">
+            <div className="group/digi h-full relative overflow-hidden bg-gradient-to-br from-[#FCF7EC] via-[#FFFDF8] to-[#F5E7C9] p-4 sm:p-8 lg:p-10 rounded-2xl border border-[#C69B3D]/60 hover:border-[#A87D24] shadow-luxury hover:shadow-[0_18px_40px_-12px_rgba(164,121,43,0.22)] hover:-translate-y-1 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between space-y-5 sm:space-y-6">
               {/* Subtle Decorative Bullion Texture */}
               <img
                 src="/images/bullion-rates-banner.jpg"

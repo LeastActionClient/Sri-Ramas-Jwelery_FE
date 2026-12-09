@@ -511,47 +511,47 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Floating Form & Information Cards Container */}
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
             {/* Left Column: Premium 3-Card Contact, Location & Hours Layout (5 columns) */}
-            <ScrollReveal variant="slide-left" distance={16} className="lg:col-span-5 space-y-5">
+            <ScrollReveal variant="slide-left" distance={16} className="lg:col-span-5 space-y-4 sm:space-y-5 min-w-0">
               {/* Card 1: Contact Card */}
-              <div className="bg-white rounded-2xl border border-[#E5D2B8] p-5 sm:p-6 space-y-4 shadow-[0_4px_24px_rgba(180,140,80,0.08)]">
+              <div className="bg-white rounded-2xl border border-[#E5D2B8] p-4 sm:p-6 space-y-3.5 sm:space-y-4 shadow-[0_4px_24px_rgba(180,140,80,0.08)]">
                 <div className="flex items-center justify-between border-b border-[#F0E4D3] pb-3">
                   <h2 className="font-serif text-base sm:text-lg font-bold text-[#38060F] tracking-wide uppercase">
                     CONTACT DETAILS
                   </h2>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#C59B3C]/10 text-[#8B651B] border border-[#C59B3C]/30">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#C59B3C]/10 text-[#8B651B] border border-[#C59B3C]/30 shrink-0">
                     Direct Line
                   </span>
                 </div>
 
-                <div className="space-y-3.5 text-xs sm:text-[13px]">
+                <div className="space-y-3 text-xs sm:text-[13px]">
                   {/* Calling Number */}
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5D2B8]/60">
+                  <div className="flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5D2B8]/60">
                     <div className="w-8 h-8 rounded-lg bg-[#38060F] text-[#FFE28A] flex items-center justify-center shrink-0">
                       <Phone className="w-4 h-4" />
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <span className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
                         Calling Number
                       </span>
                       <a
                         href="tel:7871166317"
-                        className="text-stone-900 font-bold hover:text-[#C59B3C] text-sm tracking-wide transition-colors"
+                        className="text-stone-900 font-bold hover:text-[#C59B3C] text-sm tracking-wide transition-colors whitespace-nowrap"
                       >
                         +91 78711 66317
                       </a>
-                      <span className="block text-[10px] text-stone-500 mt-0.5">Direct Showroom Voice Line</span>
+                      <span className="block text-[11px] text-stone-500 mt-0.5">Direct Showroom Voice Line</span>
                     </div>
                   </div>
 
                   {/* WhatsApp Enquiry Number */}
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30">
+                  <div className="flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/30">
                     <div className="w-8 h-8 rounded-lg bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <MessageCircle className="w-4 h-4" />
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <span className="block text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">
                         WhatsApp Enquiry Number
                       </span>
@@ -559,27 +559,27 @@ export const ContactPage: React.FC = () => {
                         href="https://wa.me/916382573997"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-900 font-bold hover:text-emerald-700 text-sm tracking-wide transition-colors inline-flex items-center gap-1"
+                        className="text-emerald-900 font-bold hover:text-emerald-700 text-sm tracking-wide transition-colors inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         +91 63825 73997
-                        <ExternalLink className="w-3 h-3 text-emerald-700" />
+                        <ExternalLink className="w-3 h-3 text-emerald-700 shrink-0" />
                       </a>
-                      <span className="block text-[10px] text-emerald-700 mt-0.5">Instant Specialist Assistance</span>
+                      <span className="block text-[11px] text-emerald-700 mt-0.5">Instant Specialist Assistance</span>
                     </div>
                   </div>
 
                   {/* Email */}
-                  <div className="flex items-start gap-3 p-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5D2B8]/60">
+                  <div className="flex items-start gap-2.5 sm:gap-3 p-2.5 rounded-xl bg-[#FAF5EE] border border-[#E5D2B8]/60">
                     <div className="w-8 h-8 rounded-lg bg-[#C59B3C]/20 text-[#8B651B] flex items-center justify-center shrink-0">
                       <Mail className="w-4 h-4" />
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <span className="block text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
                         Official Email
                       </span>
                       <a
                         href="mailto:sriramasjewel1987@gmail.com"
-                        className="text-stone-900 font-medium hover:text-[#C59B3C] break-all transition-colors"
+                        className="text-stone-900 font-semibold hover:text-[#C59B3C] text-[12.5px] min-[360px]:text-sm whitespace-nowrap transition-colors inline-block"
                       >
                         sriramasjewel1987@gmail.com
                       </a>
@@ -594,10 +594,11 @@ export const ContactPage: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Enquire on WhatsApp with Sri Ramas Jewellery"
-                    className="w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider bg-[#25D366] hover:bg-[#20ba59] text-white shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+                    className="w-full min-h-[46px] py-3 px-4 sm:px-6 rounded-xl font-semibold sm:font-bold text-sm sm:text-xs sm:uppercase sm:tracking-wider bg-[#25D366] hover:bg-[#20ba59] text-white shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-center leading-snug active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] whitespace-nowrap"
                   >
                     <MessageCircle className="w-4 h-4 text-white shrink-0" />
-                    <span>ENQUIRE ON WHATSAPP (+91 63825 73997)</span>
+                    <span className="sm:hidden">Enquire on WhatsApp</span>
+                    <span className="hidden sm:inline">ENQUIRE ON WHATSAPP (+91 63825 73997)</span>
                   </a>
                 </div>
               </div>
@@ -685,7 +686,7 @@ export const ContactPage: React.FC = () => {
               variant="slide-right"
               distance={16}
               delay={80}
-              className="lg:col-span-7 bg-white rounded-2xl border border-[#E5D2B8] p-6 sm:p-8 md:p-10 shadow-[0_4px_24px_rgba(180,140,80,0.08)]"
+              className="lg:col-span-7 min-w-0 bg-white rounded-2xl border border-[#E5D2B8] p-4 sm:p-8 md:p-10 shadow-[0_4px_24px_rgba(180,140,80,0.08)]"
             >
               {submissionSuccess ? (
                 <div className="text-center py-10 space-y-5 animate-fade-in">
@@ -735,13 +736,19 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                  <div>
-                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#38060F] tracking-wide uppercase">
-                      SUBMIT A SHOWCASE ENQUIRY
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5 sm:space-y-4">
+                  <div className="space-y-1 mb-4 sm:mb-5">
+                    <h2 className="font-serif text-[22px] sm:text-2xl font-bold text-[#38060F] sm:tracking-wide sm:uppercase leading-snug">
+                      <span className="sm:hidden">Send an Enquiry</span>
+                      <span className="hidden sm:inline">SUBMIT A SHOWCASE ENQUIRY</span>
                     </h2>
-                    <p className="text-xs sm:text-[13px] text-stone-600 font-normal mt-1 mb-5">
-                      Share your requirements with us and our team will get in touch shortly.
+                    <p className="text-[13.5px] sm:text-[13px] text-stone-600 font-normal">
+                      <span className="sm:hidden">
+                        Tell us what you're looking for. Our team will assist you.
+                      </span>
+                      <span className="hidden sm:inline">
+                        Share your requirements with us and our team will get in touch shortly.
+                      </span>
                     </p>
                   </div>
 
@@ -756,10 +763,10 @@ export const ContactPage: React.FC = () => {
                           <span className="text-[10px] font-bold uppercase tracking-wider text-gold-700 block">
                             Enquiring About Selected Jewellery Piece
                           </span>
-                          <h4 className="font-serif font-bold text-xs sm:text-sm text-burgundy-950 truncate">
+                          <h4 className="font-serif font-bold text-xs sm:text-sm text-burgundy-950 break-words">
                             {selectedProduct.name}
                           </h4>
-                          <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-stone-600 font-mono">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-stone-600 font-mono">
                             <span>SKU: {selectedProduct.sku}</span>
                             {selectedProduct.category && <span>• {selectedProduct.category}</span>}
                             {selectedProduct.metalType && <span>• {selectedProduct.metalType}</span>}
@@ -821,14 +828,19 @@ export const ContactPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Field 1: YOUR FULL NAME * */}
+                  {/* Field 1: Full Name * */}
                   <div>
-                    <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                      YOUR FULL NAME *
+                    <label
+                      htmlFor="contact-customer-name"
+                      className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                    >
+                      <span className="sm:hidden">Full Name *</span>
+                      <span className="hidden sm:inline">YOUR FULL NAME *</span>
                     </label>
                     <div className="relative flex items-center">
-                      <User className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                      <User className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                       <input
+                        id="contact-customer-name"
                         type="text"
                         maxLength={80}
                         {...register('customerName')}
@@ -837,23 +849,28 @@ export const ContactPage: React.FC = () => {
                           setValue('customerName', filtered, { shouldValidate: true, shouldDirty: true });
                         }}
                         placeholder="e.g. Meenakshi Ramakrishnan"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors"
+                        className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors scroll-mt-24"
                       />
                     </div>
                     {errors.customerName && (
-                      <p className="text-[11px] text-red-600 mt-1">{errors.customerName.message}</p>
+                      <p className="text-xs text-red-600 mt-1">{errors.customerName.message}</p>
                     )}
                   </div>
 
                   {/* Field 2 & 3: Mobile & Enquiry Type */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        MOBILE NUMBER (WHATSAPP PREFERRED) *
+                      <label
+                        htmlFor="contact-customer-mobile"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">Mobile Number *</span>
+                        <span className="hidden sm:inline">MOBILE NUMBER (WHATSAPP PREFERRED) *</span>
                       </label>
                       <div className="relative flex items-center">
-                        <Phone className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <Phone className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <input
+                          id="contact-customer-mobile"
                           type="tel"
                           inputMode="numeric"
                           maxLength={10}
@@ -862,24 +879,29 @@ export const ContactPage: React.FC = () => {
                             const cleaned = filterIndianMobileInput(e.target.value);
                             setValue('customerMobile', cleaned, { shouldValidate: true, shouldDirty: true });
                           }}
-                          placeholder="+91 98765 43210"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors"
+                          placeholder="e.g. 98765 43210"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors scroll-mt-24"
                         />
                       </div>
                       {errors.customerMobile && (
-                        <p className="text-[11px] text-red-600 mt-1">{errors.customerMobile.message}</p>
+                        <p className="text-xs text-red-600 mt-1">{errors.customerMobile.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        ENQUIRY TYPE *
+                      <label
+                        htmlFor="contact-enquiry-type"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">Enquiry Type *</span>
+                        <span className="hidden sm:inline">ENQUIRY TYPE *</span>
                       </label>
                       <div className="relative flex items-center">
-                        <LayoutGrid className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <LayoutGrid className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <select
+                          id="contact-enquiry-type"
                           {...register('enquiryType')}
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors cursor-pointer"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors cursor-pointer scroll-mt-24"
                         >
                           <option value="GENERAL">General Enquiry</option>
                           <option value="SCHEME">Savings Scheme Enquiry</option>
@@ -889,38 +911,48 @@ export const ContactPage: React.FC = () => {
                         </select>
                       </div>
                       {errors.enquiryType && (
-                        <p className="text-[11px] text-red-600 mt-1">{errors.enquiryType.message}</p>
+                        <p className="text-xs text-red-600 mt-1">{errors.enquiryType.message}</p>
                       )}
                     </div>
                   </div>
 
                   {/* Field 4 & 5: Email & City */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        EMAIL ADDRESS (OPTIONAL)
+                      <label
+                        htmlFor="contact-customer-email"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">Email Address (Optional)</span>
+                        <span className="hidden sm:inline">EMAIL ADDRESS (OPTIONAL)</span>
                       </label>
                       <div className="relative flex items-center">
-                        <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <Mail className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <input
+                          id="contact-customer-email"
                           type="email"
                           {...register('customerEmail')}
                           placeholder="e.g. enquiry@gmail.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors scroll-mt-24"
                         />
                       </div>
                       {errors.customerEmail && (
-                        <p className="text-[11px] text-red-600 mt-1">{errors.customerEmail.message}</p>
+                        <p className="text-xs text-red-600 mt-1">{errors.customerEmail.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        CITY / TOWN
+                      <label
+                        htmlFor="contact-customer-city"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">City / Town</span>
+                        <span className="hidden sm:inline">CITY / TOWN</span>
                       </label>
                       <div className="relative flex items-center">
-                        <MapPin className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <MapPin className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <input
+                          id="contact-customer-city"
                           type="text"
                           maxLength={60}
                           {...register('city')}
@@ -928,27 +960,32 @@ export const ContactPage: React.FC = () => {
                             const filtered = filterAlphabeticNameInput(e.target.value).slice(0, 60);
                             setValue('city', filtered, { shouldValidate: true, shouldDirty: true });
                           }}
-                          placeholder="e.g. Coimbatore"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors"
+                          placeholder="e.g. Thanjavur"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors scroll-mt-24"
                         />
                       </div>
                       {errors.city && (
-                        <p className="text-[11px] text-red-600 mt-1">{errors.city.message}</p>
+                        <p className="text-xs text-red-600 mt-1">{errors.city.message}</p>
                       )}
                     </div>
                   </div>
 
                   {/* Field 6 & 7: Preferred Purchase Period & Preferred Contact Time */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        PREFERRED PURCHASE PERIOD
+                      <label
+                        htmlFor="contact-purchase-period"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">Preferred Purchase Period</span>
+                        <span className="hidden sm:inline">PREFERRED PURCHASE PERIOD</span>
                       </label>
                       <div className="relative flex items-center">
-                        <Calendar className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <Calendar className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <select
+                          id="contact-purchase-period"
                           {...register('preferredPurchasePeriod')}
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors cursor-pointer"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors cursor-pointer scroll-mt-24"
                         >
                           <option value="Within One Month">Within One Month</option>
                           <option value="1 - 3 Months">1 - 3 Months</option>
@@ -959,14 +996,19 @@ export const ContactPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                        PREFERRED CONTACT TIME
+                      <label
+                        htmlFor="contact-preferred-time"
+                        className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                      >
+                        <span className="sm:hidden">Preferred Contact Time</span>
+                        <span className="hidden sm:inline">PREFERRED CONTACT TIME</span>
                       </label>
                       <div className="relative flex items-center">
-                        <Clock className="w-4 h-4 text-stone-400 absolute left-3.5 pointer-events-none" />
+                        <Clock className="w-4 h-4 text-stone-400 absolute left-3 pointer-events-none" />
                         <select
+                          id="contact-preferred-time"
                           {...register('preferredContactTime')}
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors cursor-pointer"
+                          className="w-full min-h-[46px] pl-9 pr-3.5 py-2.5 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors cursor-pointer scroll-mt-24"
                         >
                           <option value="ANYTIME">Anytime (10 AM - 8 PM)</option>
                           <option value="MORNING">Morning (10 AM - 1 PM)</option>
@@ -979,28 +1021,33 @@ export const ContactPage: React.FC = () => {
 
                   {/* Field 8: Enquiry Message */}
                   <div>
-                    <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5">
-                      ENQUIRY MESSAGE / REQUIREMENTS *
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-[13px] sm:text-xs font-semibold sm:font-bold sm:uppercase sm:tracking-wider text-stone-700 mb-1.5"
+                    >
+                      <span className="sm:hidden">Enquiry Message *</span>
+                      <span className="hidden sm:inline">ENQUIRY MESSAGE / REQUIREMENTS *</span>
                     </label>
                     <div className="relative">
-                      <PenLine className="w-4 h-4 text-stone-400 absolute left-3.5 top-3 pointer-events-none" />
+                      <PenLine className="w-4 h-4 text-stone-400 absolute left-3 top-3.5 pointer-events-none" />
                       <textarea
-                        rows={3}
+                        id="contact-message"
+                        rows={4}
                         {...register('message')}
-                        placeholder="Tell us about the jewellery you're looking for (e.g., wedding collection, custom design, savings scheme, etc.)"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-lg border border-stone-300 text-xs sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:outline-none bg-white transition-colors resize-none"
+                        placeholder="Tell us about the jewellery or scheme you're interested in."
+                        className="w-full min-h-[112px] sm:min-h-[84px] pl-9 pr-3.5 py-3 rounded-xl sm:rounded-lg border border-stone-300 text-base sm:text-sm text-stone-800 focus:border-[#C59B3C] focus:ring-2 focus:ring-[#C59B3C]/20 focus:outline-none bg-white transition-colors scroll-mt-24"
                       />
                     </div>
                     {errors.message && (
-                      <p className="text-[11px] text-red-600 mt-1">{errors.message.message}</p>
+                      <p className="text-xs text-red-600 mt-1">{errors.message.message}</p>
                     )}
                   </div>
 
-                  {/* Action Button matching reference */}
+                  {/* Action Button */}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-xl font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-[#4E0814] via-[#6B0D1D] to-[#4E0814] hover:opacity-95 text-white shadow-md hover:shadow-lg disabled:opacity-60 transition-all flex items-center justify-center gap-2.5 active:scale-[0.98] cursor-pointer"
+                    className="w-full min-h-[48px] py-3.5 px-6 rounded-xl font-semibold sm:font-bold text-sm sm:text-xs sm:uppercase sm:tracking-wider bg-gradient-to-r from-[#4E0814] via-[#6B0D1D] to-[#4E0814] hover:opacity-95 text-white shadow-md hover:shadow-lg disabled:opacity-60 transition-all flex items-center justify-center gap-2.5 active:scale-[0.98] cursor-pointer whitespace-nowrap"
                   >
                     {isSubmitting ? (
                       <>
@@ -1009,8 +1056,9 @@ export const ContactPage: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <span>SUBMIT SHOWCASE ENQUIRY</span>
-                        <Send className="w-4 h-4 text-gold-300 rotate-12" />
+                        <span className="sm:hidden">Submit Enquiry</span>
+                        <span className="hidden sm:inline">SUBMIT SHOWCASE ENQUIRY</span>
+                        <Send className="w-4 h-4 text-gold-300 rotate-12 shrink-0" />
                       </>
                     )}
                   </button>

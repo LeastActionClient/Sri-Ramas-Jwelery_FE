@@ -11,6 +11,8 @@ import {
   Award,
   ArrowUp,
   ArrowDown,
+  MoreVertical,
+  EyeOff,
 } from 'lucide-react';
 import { schemesApi } from '@/services/api/schemes.api';
 import { SchemePlan, SchemeLayoutConfig } from '@/types';
@@ -18,6 +20,12 @@ import { paiseToRupees, rupeesToPaise } from '@/utils/currency';
 import { ImageDropzone } from '@/components/admin/ImageDropzone';
 import { SchemeCard } from '@/components/customer/SchemeCard';
 import { AdminModalPortal } from '@/components/admin/AdminModalPortal';
+import {
+  AdminMobileActionSheet,
+  AdminMobileDetailsSheet,
+  AdminSheetAction,
+  AdminSheetDetailRow,
+} from '@/components/admin/AdminMobileSheet';
 import { stripHtmlAndControlChars } from '@/utils/inputSanitize';
 
 interface SimplifiedSchemeFormState {
@@ -30,9 +38,7 @@ interface SimplifiedSchemeFormState {
   tenureMonths: string;
   price: string;
   displayOrder: string;
-  benefit1: string;
-  benefit2: string;
-  benefit3: string;
+  benefits: string[];
   isActive: boolean;
   layoutConfig?: SchemeLayoutConfig | null;
 }
@@ -48,9 +54,7 @@ function createEmptySchemeForm(): SimplifiedSchemeFormState {
     tenureMonths: '',
     price: '',
     displayOrder: '0',
-    benefit1: '',
-    benefit2: '',
-    benefit3: '',
+    benefits: [''],
     isActive: true,
     layoutConfig: null,
   };
@@ -64,6 +68,8 @@ export const SchemesManagementPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [mobileActionScheme, setMobileActionScheme] = useState<{ scheme: SchemePlan; index: number } | null>(null);
+  const [mobileDetailScheme, setMobileDetailScheme] = useState<SchemePlan | null>(null);
 
   const { data: schemes = [], isLoading } = useQuery({
     queryKey: ['admin', 'schemes'],
@@ -91,7 +97,7 @@ export const SchemesManagementPage: React.FC = () => {
     setEditingScheme(scheme);
     setErrorMsg(null);
     const minPaise = scheme.minMonthlyAmountPaise ?? scheme.minimumMonthlyAmountPaise;
-    const b = Array.isArray(scheme.benefits) ? scheme.benefits : [];
+    const b = Array.isArray(scheme.benefits) ? scheme.benefits.filter(Boolean) : [];
     setForm({
       bannerImageUrl: scheme.bannerImageUrl || '',
       bannerImagePublicId: scheme.bannerImagePublicId || '',
@@ -114,9 +120,7 @@ export const SchemesManagementPage: React.FC = () => {
           ? String(paiseToRupees(minPaise))
           : '',
       displayOrder: String(scheme.displayOrder ?? 0),
-      benefit1: b[0] || '',
-      benefit2: b[1] || '',
-      benefit3: b[2] || '',
+      benefits: b,
       isActive: scheme.isActive ?? true,
       layoutConfig: scheme.layoutConfig || null,
     });
@@ -126,7 +130,7 @@ export const SchemesManagementPage: React.FC = () => {
   const previewScheme: SchemePlan = useMemo(() => {
     const priceNum = Number(form.price);
     const tenureNum = Number(form.tenureMonths);
-    const benefits = [form.benefit1.trim(), form.benefit2.trim(), form.benefit3.trim()].filter(Boolean);
+    const benefits = form.benefits.map((b) => b.trim()).filter(Boolean);
     return {
       _id: editingScheme?._id || 'preview',
       name: form.name.trim() || 'Savings Scheme Preview',
@@ -177,7 +181,7 @@ export const SchemesManagementPage: React.FC = () => {
       return;
     }
 
-    const benefits = [form.benefit1.trim(), form.benefit2.trim(), form.benefit3.trim()].filter(Boolean);
+    const benefits = form.benefits.map((b) => b.trim()).filter(Boolean);
 
     setSaving(true);
     try {
@@ -196,7 +200,7 @@ export const SchemesManagementPage: React.FC = () => {
         bannerImageUrl: form.bannerImageUrl.trim() || undefined,
         bannerImagePublicId: form.bannerImagePublicId.trim() || undefined,
         benefits,
-        benefitDescription: benefits.join(' • '),
+        benefitDescription: benefits.join('\n'),
         displayOrder: Number(form.displayOrder) || 0,
         layoutConfig: form.layoutConfig || undefined,
         isActive: form.isActive,
@@ -407,16 +411,23 @@ export const SchemesManagementPage: React.FC = () => {
                       <td className="p-4 text-stone-700 max-w-xs">
                         <div className="flex flex-wrap gap-1">
                           {schemeBenefits.length > 0 ? (
-                            schemeBenefits.slice(0, 3).map((b, i) => (
-                              <span
-                                key={i}
-                                className="px-1.5 py-0.5 rounded bg-gold-50 border border-gold-200 text-[10px] text-stone-700 whitespace-nowrap"
-                              >
-                                {b}
-                              </span>
-                            ))
+                            <>
+                              {schemeBenefits.slice(0, 3).map((b, i) => (
+                                <span
+                                  key={i}
+                                  className="px-1.5 py-0.5 rounded bg-gold-50 border border-gold-200 text-[10px] text-stone-700 whitespace-nowrap"
+                                >
+                                  {b}
+                                </span>
+                              ))}
+                              {schemeBenefits.length > 3 && (
+                                <span className="px-1.5 py-0.5 rounded bg-burgundy-50 border border-gold-300 text-[10px] font-semibold text-burgundy-900 whitespace-nowrap">
+                                  +{schemeBenefits.length - 3} more
+                                </span>
+                              )}
+                            </>
                           ) : (
-                            <span className="text-[10px] text-stone-400 italic">No benefits set</span>
+                            <span className="text-[10px] text-stone-500">No benefits added</span>
                           )}
                         </div>
                       </td>
@@ -478,24 +489,31 @@ export const SchemesManagementPage: React.FC = () => {
           </table>
         </div>
 
-        {/* Mobile App-Style Schemes Cards */}
-        <div className="block md:hidden p-3.5 space-y-3">
+      {/* Minimal Mobile App-Style Schemes Cards (< md): Compact 2-section card + 3-dot sheet + Details sheet */}
+        <div className="block md:hidden space-y-2.5">
           {isLoading ? (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               Loading savings schemes...
             </div>
           ) : sortedSchemes.length > 0 ? (
             sortedSchemes.map((scheme, index) => {
               const minPaise = scheme.minMonthlyAmountPaise ?? scheme.minimumMonthlyAmountPaise;
-              const schemeBenefits = Array.isArray(scheme.benefits) ? scheme.benefits.filter(Boolean) : [];
+              const summaryParts = [
+                scheme.tenureMonths ? `${scheme.tenureMonths} Months` : 'Flexible duration',
+                minPaise && minPaise > 0
+                  ? `₹${paiseToRupees(minPaise).toLocaleString('en-IN')}/mo`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
 
               return (
                 <div
                   key={scheme._id}
-                  className="bg-[#FCFAF6] border border-stone-200/90 rounded-xl p-3.5 space-y-3 shadow-xs"
+                  className="bg-white border border-stone-200 rounded-xl p-3 space-y-2.5 shadow-2xs"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-16 h-10 rounded-lg bg-[#3A060E] overflow-hidden shrink-0 border border-gold-400/50">
+                    <div className="w-16 h-12 rounded-xl bg-[#3A060E] overflow-hidden shrink-0 border border-gold-400/60">
                       {scheme.bannerImageUrl ? (
                         <img
                           src={scheme.bannerImageUrl}
@@ -510,111 +528,170 @@ export const SchemesManagementPage: React.FC = () => {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <h4 className="font-serif font-bold text-sm text-burgundy-950 truncate">
-                          {scheme.name}
-                        </h4>
-                        <div className="flex items-center gap-1 shrink-0 bg-stone-100 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-stone-700">
-                          <span>#{scheme.displayOrder ?? index + 1}</span>
-                          <div className="flex flex-col -my-0.5">
-                            <button
-                              type="button"
-                              disabled={index === 0}
-                              onClick={() => handleMoveOrder(scheme, 'up')}
-                              className="text-stone-400 hover:text-burgundy-900 disabled:opacity-20"
-                              title="Move Up"
-                            >
-                              <ArrowUp className="w-2.5 h-2.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={index === sortedSchemes.length - 1}
-                              onClick={() => handleMoveOrder(scheme, 'down')}
-                              className="text-stone-400 hover:text-burgundy-900 disabled:opacity-20"
-                              title="Move Down"
-                            >
-                              <ArrowDown className="w-2.5 h-2.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      {scheme.description && (
-                        <p className="text-[11px] text-stone-500 line-clamp-1 mt-0.5">
-                          {scheme.description}
-                        </p>
-                      )}
-
-                      <div className="text-[11px] font-semibold text-gold-800 mt-1">
-                        {scheme.tenureMonths ? `${scheme.tenureMonths} Months` : 'Flexible duration'}
-                        {minPaise && minPaise > 0 ? ` • ₹${paiseToRupees(minPaise).toLocaleString('en-IN')}/mo` : ''}
+                      <h4 className="font-sans font-semibold text-[15px] text-burgundy-950 leading-snug break-words">
+                        {scheme.name}
+                      </h4>
+                      <div className="text-[12.5px] font-medium text-stone-600 mt-0.5">
+                        {summaryParts}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Benefits */}
-                  {schemeBenefits.length > 0 && (
-                    <div className="pt-2 border-t border-stone-200/60 flex flex-wrap gap-1">
-                      {schemeBenefits.slice(0, 3).map((b, i) => (
-                        <span
-                          key={i}
-                          className="px-1.5 py-0.5 rounded bg-gold-50 border border-gold-200 text-[10px] text-stone-700 whitespace-nowrap"
-                        >
-                          {b}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Status & Actions Footer */}
-                  <div className="pt-2 border-t border-stone-200/60 flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => handleToggleActive(scheme)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase transition-colors ${
-                        scheme.isActive
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-stone-200 text-stone-600'
-                      }`}
+                      onClick={() => setMobileActionScheme({ scheme, index })}
+                      className="w-9 h-9 -mr-1 -mt-0.5 inline-flex items-center justify-center rounded-lg text-stone-600 hover:text-burgundy-950 hover:bg-stone-100 shrink-0"
+                      aria-label={`Actions for ${scheme.name}`}
                     >
-                      <span>{scheme.isActive ? 'Active' : 'Hidden'}</span>
+                      <MoreVertical className="w-4.5 h-4.5" />
                     </button>
+                  </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(scheme)}
-                        className="p-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700"
-                        title="Edit Scheme"
+                  <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2 text-[12.5px]">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-medium ${
+                          scheme.isActive ? 'text-emerald-700' : 'text-stone-600'
+                        }`}
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(scheme)}
-                        className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-600"
-                        title="Delete Scheme"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            scheme.isActive ? 'bg-emerald-500' : 'bg-stone-400'
+                          }`}
+                        />
+                        <span>{scheme.isActive ? 'Active' : 'Inactive'}</span>
+                      </span>
+                      <span className="text-stone-500 font-medium tabular-nums">
+                        #{scheme.displayOrder ?? index + 1}
+                      </span>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMobileDetailScheme(scheme)}
+                      className="min-h-[34px] inline-flex items-center gap-1 px-1.5 text-[13px] font-semibold text-burgundy-900 hover:text-gold-800"
+                    >
+                      <span>Details</span>
+                    </button>
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="p-8 text-center text-stone-400 text-xs">
+            <div className="bg-white rounded-xl border border-stone-200 p-6 text-center text-stone-600 text-sm">
               No savings schemes configured yet.
             </div>
           )}
         </div>
       </div>
 
+      {/* Mobile Three-Dot Scheme Action Menu Bottom Sheet */}
+      {(() => {
+        if (!mobileActionScheme) return null;
+        const { scheme, index } = mobileActionScheme;
+        const actions: AdminSheetAction[] = [
+          {
+            key: 'edit',
+            label: 'Edit Scheme',
+            icon: <Edit2 className="w-4 h-4" />,
+            onClick: () => openEditModal(scheme),
+          },
+          {
+            key: 'up',
+            label: 'Move Up',
+            icon: <ArrowUp className="w-4 h-4" />,
+            disabled: index === 0,
+            onClick: () => handleMoveOrder(scheme, 'up'),
+          },
+          {
+            key: 'down',
+            label: 'Move Down',
+            icon: <ArrowDown className="w-4 h-4" />,
+            disabled: index === sortedSchemes.length - 1,
+            onClick: () => handleMoveOrder(scheme, 'down'),
+          },
+          {
+            key: 'toggle',
+            label: scheme.isActive ? 'Hide from Storefront' : 'Activate Scheme',
+            icon: scheme.isActive ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />,
+            onClick: () => handleToggleActive(scheme),
+          },
+          {
+            key: 'delete',
+            label: 'Delete Scheme',
+            icon: <Trash2 className="w-4 h-4" />,
+            destructive: true,
+            onClick: () => handleDelete(scheme),
+          },
+        ];
+
+        return (
+          <AdminMobileActionSheet
+            open={true}
+            onClose={() => setMobileActionScheme(null)}
+            title={scheme.name}
+            subtitle={scheme.tenureMonths ? `${scheme.tenureMonths} Months` : 'Savings Scheme'}
+            actions={actions}
+          />
+        );
+      })()}
+
+      {/* Mobile Consolidated Scheme Details Sheet */}
+      {(() => {
+        if (!mobileDetailScheme) return null;
+        const s = mobileDetailScheme;
+        const minPaise = s.minMonthlyAmountPaise ?? s.minimumMonthlyAmountPaise;
+        const schemeBenefits = Array.isArray(s.benefits) ? s.benefits.filter(Boolean) : [];
+        const rows: AdminSheetDetailRow[] = [
+          {
+            label: 'Duration',
+            value: s.tenureMonths ? `${s.tenureMonths} Months` : 'Flexible',
+          },
+          {
+            label: 'Min Monthly',
+            value:
+              minPaise && minPaise > 0
+                ? `₹${paiseToRupees(minPaise).toLocaleString('en-IN')} / mo`
+                : 'Not set',
+          },
+          { label: 'Display Order', value: `#${s.displayOrder ?? 0}` },
+          { label: 'CTA Button', value: s.buttonName || s.ctaText || 'Enquire Now' },
+          { label: 'Destination', value: s.navigationDestination || '/contact' },
+          ...(s.description ? [{ label: 'Description', value: s.description }] : []),
+          {
+            label: 'Benefits',
+            value: schemeBenefits.length > 0 ? schemeBenefits.join(' · ') : 'None configured',
+          },
+        ];
+
+        return (
+          <AdminMobileDetailsSheet
+            open={true}
+            onClose={() => setMobileDetailScheme(null)}
+            title={s.name}
+            subtitle={s.isActive ? 'Active on Public Site' : 'Hidden'}
+            rows={rows}
+            footer={
+              <button
+                type="button"
+                onClick={() => {
+                  const target = s;
+                  setMobileDetailScheme(null);
+                  openEditModal(target);
+                }}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-burgundy-900 text-gold-200 text-xs font-semibold"
+              >
+                Edit Scheme
+              </button>
+            }
+          />
+        );
+      })()}
+
       {/* Create / Edit Modal with Compact Layout and Live Preview */}
       {isModalOpen && (
         <AdminModalPortal>
-          <div className="fixed inset-0 z-[9999] flex items-start justify-center p-3 sm:p-6 overflow-y-auto bg-charcoal-950/70 backdrop-blur-sm animate-fade-in">
-            <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden my-auto max-h-[94vh] flex flex-col animate-modal-enter">
+          <div className="fixed inset-0 z-[9999] flex items-end sm:items-start justify-center p-0 sm:p-6 overflow-y-auto bg-charcoal-950/70 backdrop-blur-sm animate-fade-in">
+            <div className="relative w-full sm:max-w-4xl bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden sm:my-auto max-h-[95dvh] sm:max-h-[94vh] flex flex-col animate-modal-enter">
             <div className="bg-burgundy-900 text-gold-100 p-4 sm:p-5 border-b border-gold-600/40 flex items-center justify-between shrink-0">
               <div>
                 <h2 className="font-serif font-bold text-lg text-gold-100">
@@ -782,47 +859,78 @@ export const SchemesManagementPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 9. Scheme Key Benefits (Shown in Card Benefits Row) */}
-                <div className="p-3.5 rounded-xl bg-gold-50/50 border border-gold-200/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="block font-bold uppercase text-burgundy-950 text-[11px]">
-                      9. Scheme Key Benefits (Card 3-Column Strip)
+                {/* 9. Dynamic Scheme Benefits */}
+                <div className="p-4 rounded-xl bg-gold-50/50 border border-gold-200/80 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block font-bold uppercase text-burgundy-950 text-xs">
+                      9. Scheme Benefits <span className="text-stone-500 font-normal lowercase">(optional)</span>
                     </label>
-                    <span className="text-[10px] text-stone-500">
-                      Icons automatically map to terms like "Tenure", "Secure", "Bonus", "Wedding"
+                    <span className="text-[11px] text-stone-600 font-medium">
+                      {form.benefits.filter((b) => b.trim()).length} added
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-[11px] text-stone-600 mb-1">Benefit 1</label>
-                      <input
-                        type="text"
-                        value={form.benefit1}
-                        onChange={(e) => setForm((prev) => ({ ...prev, benefit1: e.target.value }))}
-                        placeholder="e.g. Flexible Tenure"
-                        className="w-full p-2 border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white"
-                      />
+
+                  {form.benefits.length === 0 ? (
+                    <p className="text-xs text-stone-600 py-1">
+                      No benefits added yet. Click &quot;Add Benefit&quot; below to add scheme highlights.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {form.benefits.map((benefitVal, idx) => (
+                        <div key={idx} className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <label
+                            htmlFor={`scheme-benefit-${idx}`}
+                            className="text-xs font-semibold text-stone-700 sm:w-20 shrink-0"
+                          >
+                            Benefit {idx + 1}:
+                          </label>
+                          <input
+                            id={`scheme-benefit-${idx}`}
+                            type="text"
+                            value={benefitVal}
+                            onChange={(e) => {
+                              const nextVal = e.target.value;
+                              setForm((prev) => ({
+                                ...prev,
+                                benefits: prev.benefits.map((item, i) => (i === idx ? nextVal : item)),
+                              }));
+                            }}
+                            placeholder="e.g. Flexible Tenure"
+                            className="flex-1 min-w-0 p-2.5 border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white text-xs text-stone-800"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                benefits: prev.benefits.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 text-xs font-semibold shrink-0 transition-colors"
+                            title={`Remove Benefit ${idx + 1}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-600 mb-1">Benefit 2</label>
-                      <input
-                        type="text"
-                        value={form.benefit2}
-                        onChange={(e) => setForm((prev) => ({ ...prev, benefit2: e.target.value }))}
-                        placeholder="e.g. Attractive Benefits"
-                        className="w-full p-2 border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-stone-600 mb-1">Benefit 3</label>
-                      <input
-                        type="text"
-                        value={form.benefit3}
-                        onChange={(e) => setForm((prev) => ({ ...prev, benefit3: e.target.value }))}
-                        placeholder="e.g. Bonus on Maturity"
-                        className="w-full p-2 border border-stone-300 rounded-lg outline-none focus:border-gold-500 bg-white"
-                      />
-                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          benefits: [...prev.benefits, ''],
+                        }))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-gold-400 bg-white hover:bg-gold-100/70 text-burgundy-900 text-xs font-bold shadow-2xs transition-colors"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-gold-700" />
+                      <span>Add Benefit</span>
+                    </button>
                   </div>
                 </div>
 

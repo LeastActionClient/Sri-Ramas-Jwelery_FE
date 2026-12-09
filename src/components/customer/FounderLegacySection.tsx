@@ -30,41 +30,31 @@ export const FounderLegacySection: React.FC = () => {
 
   return (
     <section
-      className="relative w-full bg-[#5B0101] text-gold-100 py-8 sm:py-10 lg:py-12 border-y-2 border-[#C49A3A]/45 overflow-hidden"
-      style={{
-        background:
-          'radial-gradient(ellipse at 50% 30%, #740509 0%, #5B0101 55%, #460103 100%)',
-      }}
+      className="relative w-full bg-white text-stone-800 py-6 sm:py-12 lg:py-14 border-y border-[#E6D5B8] overflow-hidden"
     >
-      {/* Decorative Warm Velvet & Gold Ambient Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#C49A3A]/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#8A0910]/35 blur-3xl"
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-4 sm:space-y-8">
         {/* Section Header with Language Switcher */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-[#C49A3A]/30 pb-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 border-b border-[#D4AF37]/40 pb-3 sm:pb-4">
           <div className="text-center sm:text-left">
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FAF7F0] via-[#FFE28A] to-[#F5DE9C]">
+            <h2 className="font-serif text-[clamp(1.375rem,5.5vw,2.25rem)] font-bold text-[#380711] tracking-tight leading-snug">
               {current.heading}
             </h2>
+            <div
+              aria-hidden="true"
+              className="h-[2px] w-12 sm:w-16 bg-gradient-to-r from-[#C49A3A] via-[#D4AF37] to-transparent mt-1.5 sm:mt-2 mx-auto sm:mx-0"
+            />
           </div>
 
           {/* Bilingual Language Switcher */}
-          <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#4A0104]/85 border border-[#C49A3A]/45 shadow-inner">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#FAF5EC] border border-[#D4AF37]/55 shadow-2xs shrink-0">
             <button
               type="button"
               onClick={() => setSelectedLanguage('ta')}
               aria-label="Switch to Tamil founder story"
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
+              className={`min-h-[36px] px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
                 selectedLanguage === 'ta'
-                  ? 'bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#4A0104] shadow-md scale-[1.02]'
-                  : 'text-gold-100/85 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#380711] shadow-sm'
+                  : 'text-[#380711]/85 hover:text-[#380711] hover:bg-white/80'
               }`}
             >
               தமிழ் (Tamil)
@@ -73,10 +63,10 @@ export const FounderLegacySection: React.FC = () => {
               type="button"
               onClick={() => setSelectedLanguage('en')}
               aria-label="Switch to English founder story"
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
+              className={`min-h-[36px] px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs font-bold transition-all duration-300 ${
                 selectedLanguage === 'en'
-                  ? 'bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#4A0104] shadow-md scale-[1.02]'
-                  : 'text-gold-100/85 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#380711] shadow-sm'
+                  : 'text-[#380711]/85 hover:text-[#380711] hover:bg-white/80'
               }`}
             >
               English
@@ -84,51 +74,55 @@ export const FounderLegacySection: React.FC = () => {
           </div>
         </div>
 
-        {/* Founder Banner Main Visual (Full-width section on mobile, preserved card on desktop) */}
+        {/* Founder Banner Main Visual (Natural aspect on mobile edge-to-edge; desktop frame preserved) */}
         <ScrollReveal variant="fade-up" distance={20} className="w-full">
-          <div className="group relative -mx-4 sm:mx-0 rounded-none sm:rounded-3xl overflow-hidden border-y sm:border-2 border-[#C49A3A]/60 shadow-none sm:shadow-[0_20px_50px_rgba(40,0,2,0.45)] bg-[#5B0101]">
-            {/* The Original Client-Supplied Banner */}
-            <div className="w-full aspect-[16/9] sm:aspect-[24/9] md:aspect-[2.5/1] max-h-[520px] bg-[#5B0101] flex items-center justify-center overflow-hidden">
+          <div className="group relative rounded-xl sm:rounded-3xl overflow-hidden border border-[#C49A3A]/55 sm:border-2 shadow-xs sm:shadow-[0_18px_44px_rgba(56,7,17,0.14)] bg-white sm:bg-[#5B0101]">
+            <div className="w-full sm:aspect-[24/9] md:aspect-[2.5/1] sm:max-h-[520px] flex items-center justify-center overflow-hidden">
               <img
                 src="/images/founder-legacy-banner.jpg"
                 alt="Sri Ramas Legacy in Gold - S. R. Vasu, Founder"
-                className="w-full h-full object-contain sm:object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+                className="w-full h-auto block sm:h-full sm:object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
             </div>
 
-            {/* Subtle Gradient Framing Scrim */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 pointer-events-none border-y sm:border border-[#FFE28A]/20 rounded-none sm:rounded-3xl"
+              className="hidden sm:block absolute inset-0 pointer-events-none border border-[#FFE28A]/20 rounded-3xl"
             />
           </div>
         </ScrollReveal>
 
         {/* Founder Story Tribute Card & Detailed Heritage Description */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2">
-          {/* Quote Card (7 Cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
+          {/* Compact Editorial Quote Card (7 Cols) */}
           <ScrollReveal variant="slide-left" distance={16} className="lg:col-span-7">
-            <div className="relative p-6 sm:p-8 lg:p-10 rounded-2xl bg-[#4E0205]/85 backdrop-blur-xs border border-[#C49A3A]/45 shadow-xl space-y-5">
-              <span className="text-4xl sm:text-5xl font-serif text-[#C49A3A]/40 leading-none select-none">
-                “
-              </span>
+            <div className="relative p-4 sm:p-8 lg:p-10 rounded-xl sm:rounded-2xl bg-[#FAF6EE] border border-[#E2CCA1] shadow-2xs sm:shadow-sm space-y-3 sm:space-y-5">
+              <div className="flex items-start gap-2 sm:block">
+                <span
+                  aria-hidden="true"
+                  className="text-2xl sm:text-5xl font-serif text-[#C49A3A] leading-none select-none shrink-0 sm:block"
+                >
+                  “
+                </span>
 
-              <blockquote className="text-base sm:text-lg lg:text-xl font-serif italic text-[#FFE28A] leading-relaxed -mt-4">
-                {current.quote}
-              </blockquote>
+                <blockquote className="text-[15px] sm:text-lg lg:text-xl font-serif not-italic sm:italic text-[#380711] leading-[1.6] font-normal sm:-mt-4">
+                  {current.quote}
+                </blockquote>
+              </div>
 
-              <div className="pt-4 border-t border-[#C49A3A]/30 flex items-center justify-between flex-wrap gap-4">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-white tracking-wide">
-                    {current.founder}
+              <div className="pt-3 sm:pt-4 border-t border-[#D4AF37]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 pr-12 sm:pr-0">
+                <div className="space-y-0.5">
+                  <h3 className="font-serif text-[18px] sm:text-lg font-semibold sm:font-bold text-[#380711] leading-snug">
+                    <span className="sm:hidden">S. R. Vasu</span>
+                    <span className="hidden sm:inline">{current.founder}</span>
                   </h3>
-                  <p className="text-xs text-[#E5C775] font-medium tracking-wider uppercase">
-                    {current.role} • {current.designation}
+                  <p className="text-[12.5px] sm:text-xs text-[#8B6217] font-medium sm:font-semibold sm:uppercase sm:tracking-wider leading-snug">
+                    {current.role} · {current.designation}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-gold-200/90">
-                  <Sparkles className="w-4 h-4 text-[#C49A3A]" />
+                <div className="flex items-center gap-1.5 text-[12.5px] sm:text-xs text-[#4A3E36] font-medium">
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C49A3A] shrink-0" />
                   <span>{current.caption}</span>
                 </div>
               </div>
@@ -136,44 +130,44 @@ export const FounderLegacySection: React.FC = () => {
           </ScrollReveal>
 
           {/* Heritage Highlights & Call to Action (5 Cols) */}
-          <ScrollReveal variant="slide-right" distance={16} className="lg:col-span-5 space-y-5">
-            <div className="space-y-3.5 text-xs sm:text-sm text-gold-100/95 leading-relaxed">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#25D366] shrink-0 mt-0.5" />
+          <ScrollReveal variant="slide-right" distance={16} className="lg:col-span-5 space-y-4 sm:space-y-5">
+            <div className="space-y-2.5 sm:space-y-3.5 text-[13.5px] sm:text-sm text-[#403A35] leading-relaxed">
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white block font-semibold">100% Purity in Gold:</strong>
-                  Every ornament is hallmarked under Bureau of Indian Standards (BIS) specifications with unique HUID verification.
+                  <strong className="text-[#380711] font-semibold">100% Purity in Gold: </strong>
+                  Every ornament is hallmarked under BIS standards with unique HUID verification.
                 </p>
               </div>
 
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#25D366] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white block font-semibold">Honesty in Pricing:</strong>
-                  Transparent pricing, certified weighment precision, and fair wastage charges passed down through generations.
+                  <strong className="text-[#380711] font-semibold">Honesty in Pricing: </strong>
+                  Transparent rates, certified weighment precision, and fair wastage charges.
                 </p>
               </div>
 
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#25D366] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 sm:gap-3">
+                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700 shrink-0 mt-0.5" />
                 <p>
-                  <strong className="text-white block font-semibold">Generations of Trust:</strong>
-                  Serving Thanjavur and South Indian families since 1987 with bridal heirlooms and savings plans.
+                  <strong className="text-[#380711] font-semibold">Generations of Trust: </strong>
+                  Serving Thanjavur families since 1987 with bridal heirlooms and savings plans.
                 </p>
               </div>
             </div>
 
-            <div className="pt-2 flex flex-wrap gap-4">
+            <div className="pt-1 flex flex-col min-[420px]:flex-row flex-wrap gap-2.5 sm:gap-4">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#4A0104] font-bold text-xs uppercase tracking-wider hover:opacity-95 shadow-md hover:shadow-lg transition-all"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#C49A3A] to-[#E5C775] text-[#380711] font-bold text-xs uppercase tracking-wider hover:brightness-105 shadow-sm sm:shadow-md hover:shadow-lg transition-all w-full min-[420px]:w-auto"
               >
                 <span>Read Full Heritage Story</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-[#C49A3A]/50 hover:border-[#FFE28A] text-[#FFE28A] hover:text-white text-xs font-semibold tracking-wider transition-all"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl border border-[#C49A3A] hover:border-[#380711] hover:bg-[#FAF5EC] text-[#380711] text-xs font-semibold tracking-wider transition-all w-full min-[420px]:w-auto"
               >
                 <span>Visit Showroom</span>
               </Link>

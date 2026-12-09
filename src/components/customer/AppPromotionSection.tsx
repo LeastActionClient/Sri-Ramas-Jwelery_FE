@@ -37,12 +37,14 @@ interface StoreButtonsProps {
   compact?: boolean;
   tone?: 'dark' | 'burgundy';
   size?: 'default' | 'lg';
+  mobileTwoCol?: boolean;
 }
 
 const StoreDownloadButtons: React.FC<StoreButtonsProps> = ({
   compact = false,
   tone = 'dark',
   size = 'default',
+  mobileTwoCol = false,
 }) => {
   const buttonSurface =
     tone === 'burgundy'
@@ -52,31 +54,39 @@ const StoreDownloadButtons: React.FC<StoreButtonsProps> = ({
   const paddingClass = compact
     ? 'px-3.5 py-2 rounded-xl gap-2.5'
     : size === 'lg'
-      ? 'h-[52px] px-5 rounded-xl gap-3 min-w-[168px] justify-center sm:justify-start'
+      ? mobileTwoCol
+        ? 'min-h-[48px] sm:h-[52px] px-2.5 sm:px-5 rounded-xl gap-2 sm:gap-3 w-full sm:w-auto sm:min-w-[168px] justify-center sm:justify-start'
+        : 'h-[52px] px-5 rounded-xl gap-3 min-w-[168px] justify-center sm:justify-start'
       : 'px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl gap-2.5';
 
   const iconClass = compact
     ? 'w-4 h-4 shrink-0'
-    : size === 'lg'
-      ? 'w-5 h-5 shrink-0'
+    : size === 'lg' && mobileTwoCol
+      ? 'w-4 h-4 sm:w-5 sm:h-5 shrink-0'
       : 'w-5 h-5 shrink-0';
 
   const subTextClass =
     size === 'lg' && !compact
-      ? 'block text-[9.5px] uppercase tracking-wider text-gold-200/90 font-semibold'
+      ? 'block text-[8.5px] sm:text-[9.5px] uppercase tracking-wider text-gold-200/90 font-semibold whitespace-nowrap'
       : 'block text-[9px] uppercase tracking-wider text-gold-300/90 font-semibold';
 
   const titleClass = compact
     ? 'text-xs'
     : size === 'lg'
-      ? 'text-sm sm:text-[15px]'
+      ? mobileTwoCol
+        ? 'text-[13px] sm:text-[15px] whitespace-nowrap'
+        : 'text-sm sm:text-[15px]'
       : 'text-xs sm:text-sm';
 
   return (
     <div
-      className={`flex flex-wrap items-center ${
-        compact ? 'gap-2.5' : size === 'lg' ? 'gap-3.5 sm:gap-4' : 'gap-3 sm:gap-3.5'
-      }`}
+      className={
+        mobileTwoCol
+          ? 'grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3.5 md:gap-4 w-full sm:w-auto'
+          : `flex flex-wrap items-center ${
+              compact ? 'gap-2.5' : size === 'lg' ? 'gap-3.5 sm:gap-4' : 'gap-3 sm:gap-3.5'
+            }`
+      }
     >
       <a
         href={PLAY_STORE_URL}
@@ -192,64 +202,56 @@ export const AppPromotionSection: React.FC<AppPromotionSectionProps> = ({
       <ScrollReveal variant="fade-up" className={className}>
         <section
           aria-label="Sri Ramas Jewellery Mobile App"
-          className="relative py-8 sm:py-10 lg:py-12 px-1 sm:px-2 border-t border-[#D4AF37]/35"
+          className="relative py-6 sm:py-10 lg:py-12 px-1 sm:px-2 border-t border-[#D4AF37]/35"
         >
-          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,56fr)_minmax(0,44fr)] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] gap-8 md:gap-7 lg:gap-12 xl:gap-14 items-center">
-            {/* Left Content Area (~58%) */}
-            <div className="space-y-5 sm:space-y-6 min-w-0">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF4E4] border border-[#D4AF37]/45 text-[#8C6018] text-[11px] font-bold uppercase tracking-[0.18em]">
+          <div className="grid grid-cols-1 md:grid-cols-[minmax(0,56fr)_minmax(0,44fr)] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] gap-5 md:gap-x-7 md:gap-y-5 lg:gap-x-12 xl:gap-x-14 items-center">
+            {/* 1. Introduction & Feature Highlights */}
+            <div className="space-y-4 sm:space-y-5 min-w-0 md:col-start-1 md:row-start-1 md:self-end">
+              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#FAF4E4] border border-[#D4AF37]/45 text-[#8C6018] text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em]">
                 <Smartphone className="w-3.5 h-3.5 text-[#C39A2E] shrink-0" />
                 <span>{copy.badge}</span>
               </div>
 
-              <div className="space-y-3">
-                <h2 className="font-serif text-2xl sm:text-3xl lg:text-[28px] xl:text-[36px] font-bold text-[#4B0B18] leading-[1.2] tracking-tight">
+              <div className="space-y-2.5 sm:space-y-3">
+                <h2 className="font-serif text-[clamp(1.375rem,5.5vw,2.25rem)] md:text-[28px] xl:text-[36px] font-bold text-[#4B0B18] leading-[1.2] tracking-tight">
                   Track Your 22K DigiGold Savings{' '}
                   <span className="lg:block">Anytime, Anywhere</span>
                 </h2>
                 <div
                   aria-hidden="true"
-                  className="w-16 h-[2px] bg-gradient-to-r from-[#D4AF37] to-[#D4AF37]/15 rounded-full"
+                  className="w-14 sm:w-16 h-[2px] bg-gradient-to-r from-[#D4AF37] to-[#D4AF37]/15 rounded-full"
                 />
-                <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed max-w-lg">
+                <p className="text-[14.5px] sm:text-[15px] text-stone-700 sm:text-stone-600 leading-relaxed max-w-lg">
                   {copy.description}
                 </p>
               </div>
 
-              {/* Feature Highlights: Single Horizontal Row on Desktop, Equal Height */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-2.5 xl:gap-3 items-stretch">
-                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-3 text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
+              {/* Feature Highlights */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-2.5 xl:gap-3 items-stretch">
+                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-2.5 sm:py-3 text-[13px] sm:text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
                   <TrendingUp className="w-4 h-4 text-[#C39A2E] shrink-0" />
                   <span className="leading-snug">Live Gold &amp; Silver Rates</span>
                 </div>
-                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-3 text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
+                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-2.5 sm:py-3 text-[13px] sm:text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
                   <ShieldCheck className="w-4 h-4 text-[#C39A2E] shrink-0" />
                   <span className="leading-snug">Schemes &amp; Digi Savings</span>
                 </div>
-                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-3 text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
+                <div className="h-full flex items-center gap-2.5 rounded-xl bg-[#FAF6EB] hover:bg-[#F5EEDB] px-3.5 py-2.5 sm:py-3 text-[13px] sm:text-xs xl:text-[12.5px] font-semibold text-[#4B0B18] transition-all duration-200 hover:-translate-y-0.5">
                   <BellRing className="w-4 h-4 text-[#C39A2E] shrink-0" />
                   <span className="leading-snug">Latest Showroom Alerts</span>
                 </div>
               </div>
-
-              {/* App Download Buttons */}
-              <div className="pt-1 space-y-2.5">
-                <p className="text-[11px] uppercase tracking-[0.18em] font-bold text-stone-500">
-                  Available for Android &amp; iOS
-                </p>
-                <StoreDownloadButtons tone="burgundy" size="lg" />
-              </div>
             </div>
 
-            {/* Right Video Area (~42%) */}
-            <div className="flex flex-col items-center md:items-end min-w-0">
+            {/* 2. Video Container (Below features on mobile; Right column spanning both rows on md+) */}
+            <div className="flex flex-col items-center md:items-end min-w-0 md:col-start-2 md:row-start-1 md:row-span-2">
               <div
                 className="w-full"
                 style={{
                   maxWidth: 'min(100%, 380px, calc(82svh * 9 / 16))',
                 }}
               >
-                <div className="relative w-full aspect-[9/16] rounded-[22px] border border-[#D4AF37]/80 overflow-hidden bg-black shadow-[0_18px_42px_-14px_rgba(75,11,24,0.22)]">
+                <div className="relative w-full aspect-[9/16] rounded-[18px] sm:rounded-[22px] border border-[#D4AF37]/80 overflow-hidden bg-black shadow-md sm:shadow-[0_18px_42px_-14px_rgba(75,11,24,0.22)]">
                   <video
                     src={digigoldExplainerVideo}
                     poster={digigoldPoster}
@@ -259,10 +261,18 @@ export const AppPromotionSection: React.FC<AppPromotionSectionProps> = ({
                     className="w-full h-full object-contain bg-black"
                   />
                 </div>
-                <p className="mt-3 text-center font-serif text-xs sm:text-[13px] font-medium tracking-wide text-[#4B0B18]/80">
+                <p className="mt-2.5 sm:mt-3 text-center font-serif text-[12.5px] sm:text-[13px] font-medium tracking-wide text-[#4B0B18]/85">
                   Experience Sri Ramas DigiGold on Mobile
                 </p>
               </div>
+            </div>
+
+            {/* 3. App Download Heading & Horizontal 2-Col Buttons (Below Video on mobile; Left column below features on md+) */}
+            <div className="pt-1 space-y-2.5 min-w-0 md:col-start-1 md:row-start-2 md:self-start">
+              <p className="text-[12px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-bold text-stone-600 sm:text-stone-500 text-center sm:text-left">
+                Available for Android &amp; iOS
+              </p>
+              <StoreDownloadButtons tone="burgundy" size="lg" mobileTwoCol />
             </div>
           </div>
         </section>

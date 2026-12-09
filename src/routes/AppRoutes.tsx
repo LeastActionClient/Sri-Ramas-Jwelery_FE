@@ -67,7 +67,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="rates" element={<RateManagementPage />} />
         <Route path="enquiries" element={<EnquiryCrmPage />} />
         <Route path="schemes" element={<SchemesManagementPage />} />
-        <Route path="banners" element={<HomepageCmsPage key="admin-banners" defaultTab="BANNERS" />} />
+        <Route path="banners" element={<HomepageCmsPage key="admin-banners" />} />
         <Route path="seo" element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="digi-cms" element={<Navigate to="/admin/banners" replace />} />
         <Route path="cms" element={<Navigate to="/admin/banners" replace />} />

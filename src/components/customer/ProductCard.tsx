@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle, ArrowRight, Gem } from 'lucide-react';
 import { Product } from '@/types';
 import { formatWeight } from '@/utils/weight';
+import { WastageOfferDisplay } from '@/components/customer/WastageOfferDisplay';
 
 interface ProductCardProps {
   product: Product;
@@ -31,18 +32,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
   const isOutOfStock = product.stockStatus === 'OUT_OF_STOCK' || product.stockQuantity === 0;
 
   const imageContent = hasValidImage ? (
-    <div className="w-full h-full overflow-hidden p-2.5 sm:p-3 flex items-center justify-center bg-[#FAF6F0]">
-      <img
-        key={primaryImage}
-        src={primaryImage}
-        alt={product.title || product.name || 'Sri Ramas Jewellery'}
-        loading="lazy"
-        className={`w-full h-full block object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105 select-none pointer-events-none ${
-          isOutOfStock ? 'filter grayscale contrast-[0.85] opacity-75' : ''
-        }`}
-        onError={() => setFailedImageUrl(primaryImage)}
-      />
-    </div>
+    <img
+      key={primaryImage}
+      src={primaryImage}
+      alt={product.title || product.name || 'Sri Ramas Jewellery'}
+      loading="lazy"
+      className={`transition-transform duration-500 ease-out group-hover:scale-105 select-none pointer-events-none ${
+        isOutOfStock ? 'filter grayscale contrast-[0.85] opacity-75' : ''
+      }`}
+      onError={() => setFailedImageUrl(primaryImage)}
+    />
   ) : (
     <div className="w-full h-full bg-[#FAF5EC] flex flex-col items-center justify-center p-5 text-center relative transition-colors duration-[400ms]">
       <div className="absolute inset-3 rounded-lg border border-[#D4AF37]/30 group-hover:border-[#E6C56F]/55 transition-colors duration-[400ms] pointer-events-none" aria-hidden="true" />
@@ -61,47 +60,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
   return (
     <>
       <div
-        className={`group bg-white rounded-xl overflow-hidden border ${
+        className={`product-card group bg-white rounded-xl border ${
           isOutOfStock
             ? 'border-stone-300 shadow-sm'
             : 'border-gold-300/60 hover:border-[#C99B3B] shadow-md hover:shadow-[0_16px_36px_-12px_rgba(69,10,19,0.28)]'
-        } hover:-translate-y-1 transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col w-full`}
+        } hover:-translate-y-1 transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] w-full`}
       >
-        {/* Clean Product Image Area without decorative badges or weight overlays */}
-        <div className="relative aspect-square w-full overflow-hidden bg-[#FAF6F0] flex items-center justify-center border-b border-stone-100">
+        {/* Clean edge-to-edge 1:1 Product Image Area without decorative badges or spacing gaps */}
+        <div className="product-card-image bg-[#FAF6F0]">
           {previewOnly ? (
-            <div className="w-full h-full block">{imageContent}</div>
+            <div className="absolute inset-0 block w-full h-full">{imageContent}</div>
           ) : (
-            <Link to={`/products/${product.slug}`} className="w-full h-full block">
+            <Link to={`/products/${product.slug}`} className="absolute inset-0 block w-full h-full">
               {imageContent}
             </Link>
           )}
         </div>
 
         {/* Product Details Area */}
-        <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+        <div className="p-3.5 sm:p-4 flex flex-col flex-1 gap-3">
           <div className="space-y-2">
-            {/* Product Code */}
-            <div className="flex items-center justify-between gap-2 text-[11px] text-stone-500">
-              <span className="font-mono uppercase tracking-wider truncate">
-                {product.sku}
-              </span>
-              {isOutOfStock && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-600 shrink-0">
-                  Out of Stock
-                </span>
-              )}
-            </div>
-
-            {/* Product Name */}
+            {/* Product Name directly below image */}
             {previewOnly ? (
-              <h3 className="font-serif font-bold text-sm sm:text-base text-burgundy-900 line-clamp-2 min-h-[2.5rem]">
+              <h3
+                title={product.title || product.name || 'Untitled Jewellery Piece'}
+                className="font-serif font-bold text-[15px] sm:text-base text-burgundy-900 line-clamp-2 min-h-[2.6rem] sm:min-h-[3rem] leading-snug break-words"
+              >
                 {product.title || product.name || 'Untitled Jewellery Piece'}
               </h3>
             ) : (
               <Link
                 to={`/products/${product.slug}`}
-                className="block font-serif font-bold text-sm sm:text-base text-burgundy-900 group-hover:text-burgundy-700 transition-colors line-clamp-2 min-h-[2.5rem]"
+                title={product.title || product.name}
+                className="font-serif font-bold text-[15px] sm:text-base text-burgundy-900 group-hover:text-burgundy-700 transition-colors line-clamp-2 min-h-[2.6rem] sm:min-h-[3rem] leading-snug break-words"
               >
                 {product.title || product.name}
               </Link>
@@ -109,7 +100,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
 
             {/* Gross Weight & Net Weight cleanly positioned below Product Name */}
             {(hasGrossWeight || hasNetWeight) && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-stone-600 tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-stone-600 tabular-nums">
                 {hasGrossWeight && (
                   <span>
                     <strong className="font-semibold text-stone-700">Gross:</strong>{' '}
@@ -126,18 +117,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
             )}
           </div>
 
-          {/* Action Row */}
-          <div className="pt-2.5 border-t border-stone-200">
+          {/* Bottom Stack: Dynamic Wastage Offer + Action Row */}
+          <div className="mt-auto space-y-2.5">
+            <WastageOfferDisplay
+              actualWastagePercent={product.actualWastagePercent}
+              offerWastagePercent={product.offerWastagePercent}
+              variant="card"
+            />
+
+            {/* Action Row aligned to card bottom */}
+            <div className="pt-2.5 border-t border-[#D4AF37]/45">
             <div className="flex items-center gap-1.5 sm:gap-2">
               {previewOnly ? (
-                <span className="flex-1 min-w-0 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-gold-600/80 text-burgundy-900 font-medium text-[11px] sm:text-xs opacity-80 whitespace-nowrap">
+                <span className="flex-1 min-w-0 min-h-[42px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-gold-600/80 text-burgundy-900 font-medium text-xs opacity-80 whitespace-nowrap">
                   <span className="truncate">View Details</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </span>
               ) : (
                 <Link
                   to={`/products/${product.slug}`}
-                  className="group/spec flex-1 min-w-0 inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-gold-600/80 text-burgundy-900 hover:bg-[#FAF0D6] hover:border-[#9E751E] font-medium text-[11px] sm:text-xs transition-all duration-200 active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+                  className="group/spec flex-1 min-w-0 min-h-[42px] inline-flex items-center justify-center gap-1 px-2 py-2 rounded-lg border border-gold-600/80 text-burgundy-900 hover:bg-[#FAF0D6] hover:border-[#9E751E] font-medium text-xs transition-all duration-200 active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
                 >
                   <span className="truncate">View Details</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover/spec:translate-x-0.5" />
@@ -146,7 +145,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
 
               {previewOnly ? (
                 <span
-                  className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-lg font-medium text-[11px] sm:text-xs opacity-80 whitespace-nowrap ${
+                  className={`flex-1 min-w-0 min-h-[42px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-lg font-medium text-xs opacity-80 whitespace-nowrap ${
                     isOutOfStock ? 'bg-stone-800 text-stone-200' : 'bg-burgundy-900 text-gold-200'
                   }`}
                 >
@@ -171,7 +170,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
                       url: typeof window !== 'undefined' ? `${window.location.origin}/products/${product.slug}` : `/products/${product.slug}`,
                     },
                   }}
-                  className={`flex-1 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-lg font-medium text-[11px] sm:text-xs transition-all duration-200 shadow-sm active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${
+                  className={`flex-1 min-w-0 min-h-[42px] inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-2 rounded-lg font-medium text-xs transition-all duration-200 shadow-sm active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 ${
                     isOutOfStock
                       ? 'bg-stone-900 hover:bg-black text-stone-100 hover:text-white border border-stone-700 focus-visible:ring-stone-400'
                       : 'bg-burgundy-900 hover:bg-burgundy-800 hover:shadow-md text-gold-200 hover:text-gold-100 focus-visible:ring-gold-400'
@@ -182,6 +181,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, previewOnly =
                 </Link>
               )}
             </div>
+          </div>
           </div>
         </div>
       </div>
